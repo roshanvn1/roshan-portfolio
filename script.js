@@ -106,176 +106,119 @@ function initBoot(onDone) {
 }
 
 // ============================================================
-// THE GRID — perspective floor with racing light cycles
+// THE GRID — neon mesh that bulges away from the cursor
 // ============================================================
 function initGrid() {
     const canvas = document.getElementById('grid-canvas');
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let w = 0, h = 0, dpr = 1, horizon = 0, focal = 0;
-    let colA = '#00eaff', colB = '#ff9a1f', rgbA = '0,234,255';
-    const CAM_H = 60, NEAR = 8, FAR = 900, CELL = 40;
-    let camZ = 0, speed = 0.6, extra = 0;
-    const mouse = { x: 0.5, y: 0.5, sx: 0.5 };
-    let lastScroll = window.scrollY;
-    let raf = 0;
+    const CELL = 54, RADIUS = 170, PUSH = 30;
+    let w = 0, h = 0, cols = 0, rows = 0, nodes = [];
+    let rgbA = '0,234,255', rgbB = '255,42,77';
+    const mouse = { x: -9999, y: -9999, sx: -9999, sy: -9999, on: false };
+    let raf = 0, t0 = performance.now();
 
     function readColors() {
         const cs = getComputedStyle(document.body);
-        colA = cs.getPropertyValue('--c').trim() || colA;
-        colB = cs.getPropertyValue('--c2').trim() || colB;
         rgbA = cs.getPropertyValue('--c-rgb').trim() || rgbA;
+        rgbB = cs.getPropertyValue('--c2-rgb').trim() || rgbB;
+        if (REDUCED) draw(performance.now());
     }
 
     function resize() {
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
         w = window.innerWidth; h = window.innerHeight;
         canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        horizon = h * 0.52;
-        focal = h * 0.9;
-    }
-
-    // world (x, z) on the floor -> screen
-    const cx = () => w / 2 + (mouse.sx - 0.5) * -w * 0.25;
-    function project(x, z) {
-        const s = focal / z;
-        return [cx() + x * s, horizon + CAM_H * s];
-    }
-
-    // --- light cycles ---
-    const DIRS = [[0, 1], [1, 0], [0, -1], [-1, 0]];
-    const cycles = [];
-    function spawn(c) {
-        c.x = Math.round((Math.random() - 0.5) * 30) * CELL;
-        c.z = camZ + Math.round((200 + Math.random() * 500) / CELL) * CELL;
-        c.dir = Math.floor(Math.random() * 4);
-        c.trail = [[c.x, c.z]];
-        c.v = 3 + Math.random() * 2.5;
-        c.dist = 0;
-        return c;
-    }
-    for (let i = 0; i < 4; i++) cycles.push(spawn({ color: i % 2 ? 'B' : 'A' }));
-
-    function stepCycle(c) {
-        const [dx, dz] = DIRS[c.dir];
-        c.x += dx * c.v; c.z += dz * c.v; c.dist += c.v;
-        if (c.dist >= CELL) {
-            c.dist = 0;
-            c.x = Math.round(c.x / CELL) * CELL; c.z = Math.round(c.z / CELL) * CELL;
-            if (Math.random() < 0.28) {
-                c.trail.push([c.x, c.z]);
-                c.dir = (c.dir + (Math.random() < 0.5 ? 1 : 3)) % 4;
-            }
+        cols = Math.ceil(w / CELL) + 3; rows = Math.ceil(h / CELL) + 3;
+        nodes = [];
+        for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+            const bx = (i - 1) * CELL, by = (j - 1) * CELL;
+            nodes.push({ bx, by, x: bx, y: by, p: i * 0.42 + j * 0.31 });
         }
-        if (c.trail.length > 14) c.trail.shift();
-        const rel = c.z - camZ;
-        if (rel < NEAR * 2 || rel > FAR || Math.abs(c.x) > 2000) spawn(c);
+        if (REDUCED) draw(performance.now());
     }
 
-    // clip a floor segment to z >= NEAR before projecting
-    function seg(a, b) {
-        let [x1, z1] = a, [x2, z2] = b;
-        z1 -= camZ; z2 -= camZ;
-        if (z1 < NEAR && z2 < NEAR) return null;
-        if (z1 < NEAR) { const t = (NEAR - z1) / (z2 - z1); x1 += (x2 - x1) * t; z1 = NEAR; }
-        if (z2 < NEAR) { const t = (NEAR - z2) / (z1 - z2); x2 += (x1 - x2) * t; z2 = NEAR; }
-        return [project(x1, z1), project(x2, z2)];
-    }
+    const at = (i, j) => nodes[j * cols + i];
 
-    function drawCycle(c) {
-        const col = c.color === 'A' ? colA : colB;
-        const pts = c.trail.concat([[c.x, c.z]]);
-        ctx.strokeStyle = col;
-        ctx.shadowColor = col;
-        ctx.shadowBlur = 12;
-        ctx.lineWidth = 2;
+    function meshPath() {
         ctx.beginPath();
-        for (let i = 0; i < pts.length - 1; i++) {
-            const s = seg(pts[i], pts[i + 1]);
-            if (!s) continue;
-            ctx.moveTo(s[0][0], s[0][1]);
-            ctx.lineTo(s[1][0], s[1][1]);
+        for (let j = 0; j < rows; j++) {
+            ctx.moveTo(at(0, j).x, at(0, j).y);
+            for (let i = 1; i < cols; i++) ctx.lineTo(at(i, j).x, at(i, j).y);
         }
-        ctx.stroke();
-        // head
-        const rel = c.z - camZ;
-        if (rel > NEAR) {
-            const [hx, hy] = project(c.x, rel);
-            ctx.fillStyle = '#fff';
-            ctx.beginPath(); ctx.arc(hx, hy, Math.max(1.5, 160 / rel), 0, Math.PI * 2); ctx.fill();
+        for (let i = 0; i < cols; i++) {
+            ctx.moveTo(at(i, 0).x, at(i, 0).y);
+            for (let j = 1; j < rows; j++) ctx.lineTo(at(i, j).x, at(i, j).y);
         }
-        ctx.shadowBlur = 0;
     }
 
-    function frame() {
-        // scroll velocity speeds up the ride
-        const sy = window.scrollY;
-        extra = Math.min(25, extra + Math.abs(sy - lastScroll) * 0.08);
-        lastScroll = sy;
-        extra *= 0.92;
-        camZ += speed + extra;
-        mouse.sx += (mouse.x - mouse.sx) * 0.05;
+    function draw(now) {
+        const time = (now - t0) / 1000;
+        mouse.sx += (mouse.x - mouse.sx) * 0.15;
+        mouse.sy += (mouse.y - mouse.sy) * 0.15;
+
+        for (const n of nodes) {
+            let tx = n.bx, ty = n.by;
+            if (!REDUCED) { tx += Math.sin(time * 0.8 + n.p) * 3; ty += Math.cos(time * 0.9 + n.p) * 3; }
+            if (mouse.on) {
+                const dx = tx - mouse.sx, dy = ty - mouse.sy, d2 = dx * dx + dy * dy;
+                if (d2 > 1 && d2 < RADIUS * RADIUS) {
+                    const d = Math.sqrt(d2), f = 1 - d / RADIUS;
+                    tx += dx / d * f * PUSH; ty += dy / d * f * PUSH;
+                }
+            }
+            n.x += (tx - n.x) * 0.14; n.y += (ty - n.y) * 0.14;
+        }
 
         ctx.clearRect(0, 0, w, h);
 
-        // horizon glow
-        const g = ctx.createLinearGradient(0, horizon - 120, 0, horizon + 40);
-        g.addColorStop(0, `rgba(${rgbA},0)`);
-        g.addColorStop(0.75, `rgba(${rgbA},0.16)`);
-        g.addColorStop(1, `rgba(${rgbA},0)`);
-        ctx.fillStyle = g;
-        ctx.fillRect(0, horizon - 120, w, 160);
-
-        // floor grid
+        // base mesh: primary neon, faint
+        meshPath();
         ctx.lineWidth = 1;
-        ctx.strokeStyle = `rgba(${rgbA},0.22)`;
-        ctx.beginPath();
-        const span = 40;
-        for (let i = -span; i <= span; i++) {
-            const [x1, y1] = project(i * CELL, NEAR);
-            const [x2, y2] = project(i * CELL, FAR);
-            ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
-        }
-        const off = camZ % CELL;
-        for (let z = CELL - off; z < FAR; z += CELL) {
-            if (z < NEAR) continue;
-            const y = horizon + CAM_H * focal / z;
-            if (y > h + 2) continue;
-            ctx.moveTo(0, y); ctx.lineTo(w, y);
-        }
+        ctx.strokeStyle = `rgba(${rgbA},0.16)`;
         ctx.stroke();
 
-        // fade distant lines into the horizon
-        const fade = ctx.createLinearGradient(0, horizon, 0, horizon + h * 0.18);
-        fade.addColorStop(0, 'rgba(0,0,0,1)');
-        fade.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = fade;
-        ctx.fillRect(0, horizon, w, h * 0.18);
+        // grid intersections
+        ctx.fillStyle = `rgba(${rgbA},0.45)`;
+        for (const n of nodes) ctx.fillRect(n.x - 1, n.y - 1, 2, 2);
 
-        // horizon line
-        ctx.strokeStyle = colA; ctx.shadowColor = colA; ctx.shadowBlur = 16; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.moveTo(0, horizon); ctx.lineTo(w, horizon); ctx.stroke();
-        ctx.shadowBlur = 0;
+        // around the cursor the mesh lights up in the secondary neon
+        if (mouse.on) {
+            ctx.save();
+            ctx.beginPath(); ctx.arc(mouse.sx, mouse.sy, RADIUS, 0, Math.PI * 2); ctx.clip();
+            const g = ctx.createRadialGradient(mouse.sx, mouse.sy, 0, mouse.sx, mouse.sy, RADIUS);
+            g.addColorStop(0, `rgba(${rgbB},0.9)`);
+            g.addColorStop(0.55, `rgba(${rgbA},0.55)`);
+            g.addColorStop(1, `rgba(${rgbA},0)`);
+            meshPath();
+            ctx.strokeStyle = g; ctx.lineWidth = 1.4;
+            ctx.shadowColor = `rgb(${rgbB})`; ctx.shadowBlur = 10;
+            ctx.stroke();
+            ctx.restore();
+        }
 
-        cycles.forEach(c => { stepCycle(c); drawCycle(c); });
-
-        raf = requestAnimationFrame(frame);
+        if (!REDUCED) raf = requestAnimationFrame(draw);
     }
 
-    window.addEventListener('pointermove', e => { mouse.x = e.clientX / w; mouse.y = e.clientY / h; }, { passive: true });
+    window.addEventListener('pointermove', e => {
+        if (e.pointerType !== 'mouse') return;
+        if (!mouse.on) { mouse.sx = e.clientX; mouse.sy = e.clientY; }
+        mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = true;
+    }, { passive: true });
+    document.documentElement.addEventListener('mouseleave', () => { mouse.on = false; });
     window.addEventListener('gridmode', readColors);
-    let t = 0;
-    window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(resize, 120); });
+    let rt = 0;
+    window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(resize, 120); });
     document.addEventListener('visibilitychange', () => {
         cancelAnimationFrame(raf);
-        if (!document.hidden && !REDUCED) raf = requestAnimationFrame(frame);
+        if (!document.hidden && !REDUCED) raf = requestAnimationFrame(draw);
     });
 
-    readColors();
     resize();
-    if (REDUCED) { speed = 0; frame(); cancelAnimationFrame(raf); } else frame();
+    readColors();
+    if (!REDUCED) raf = requestAnimationFrame(draw);
 }
 
 // ============================================================
