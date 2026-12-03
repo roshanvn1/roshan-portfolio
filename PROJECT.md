@@ -49,16 +49,7 @@
 
 ## Code Layout
 - `d:\things_for_backup\github_website\`
-  - `index.html` — Main website DOM structure (owned by Worker)
-  - `style.css` — Styling and Google Gemini design tokens (owned by Worker)
-  - `script.js` — Pinned horizontal scroll, grey mesh canvas, modal logic (owned by Worker)
-  - `images/` — Project images (read-only)
-- `.agents/teamwork/`
-  - `orchestrator/` — Orchestrator state (`BRIEFING.md`, `progress.md`, `DISPATCH.md`, `GATE_STATUS.md`)
-  - `explorer_r2_1/` — Explorer 1 DOM & codebase report
-  - `explorer_r2_2/` — Explorer 2 Interaction & canvas mesh report
-  - `explorer_r2_3/` — Explorer 3 Stitch MCP design system & screen concept
-  - `worker_impl_r2/` — Implementation Worker working directory
-  - `reviewer_r2_1/` — Reviewer working directory
-  - `challenger_r2_1/` — Challenger working directory
-  - `auditor_r2/` — Forensic Auditor working directory
+  - `index.html` — Main website DOM structure
+  - `style.css` — Styling and Google Gemini design tokens
+  - `script.js` — Pinned horizontal scroll, grey mesh canvas, modal logic
+  - `images/` — Project images

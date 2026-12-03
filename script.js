@@ -1,526 +1,589 @@
 // ============================================================
-// ROSHAN V N — Portfolio Interactive Systems (Google Gemini Experience)
-// Core Systems:
-// 1. Interactive Subtle Grey Mesh Background Canvas (Batched 2D, <1.5% CPU)
-// 2. Google Gemini Pinned Horizontal Scroll (Driven by vertical page scroll, zero wheel hijack)
-// 3. Project Details Modal System
-// 4. Navigation & Smooth Scroll Spy
-// 5. Telemetry KPI Counters
+// ROSHAN V N — Portfolio interactions (Grid theme)
 // ============================================================
+document.documentElement.classList.add('js');
 
-gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const HAS_GSAP = !!(window.gsap && window.ScrollTrigger && window.ScrollToPlugin);
+if (HAS_GSAP) gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
 
 document.addEventListener('DOMContentLoaded', () => {
-    initGreyMeshCanvas();
-    initProjectsPinnedScroll();
-    initProjectModal();
-    initNavAndScroll();
-    initTelemetryCounters();
+    initMode();
+    initGrid();
+    initBoot(() => {
+        scrambleName();
+        initCounters();
+    });
+    initCursor();
+    initProjects();
+    initTilt();
+    initModal();
+    initNav();
+    initReveal();
+    initCopy();
 });
 
-// ============================================================
-// 1. INTERACTIVE GREY MESH CANVAS BACKGROUND
-// Subtle slate grey lattice, ambient drift, gentle mouse physics
-// Batched 2D draw calls, 0% CPU on tab sleep, responsive resize
-// ============================================================
-function initGreyMeshCanvas() {
-    let canvas = document.getElementById('bg-mesh-canvas');
-    if (!canvas) {
-        canvas = document.createElement('canvas');
-        canvas.id = 'bg-mesh-canvas';
-        canvas.className = 'bg-mesh-canvas';
-        canvas.setAttribute('aria-hidden', 'true');
-        document.body.insertBefore(canvas, document.body.firstChild);
-    }
+// ---------- helpers ----------
+function lockScroll(on) { document.body.classList.toggle('locked', on); }
 
+function scrollToTarget(target) {
+    if (!target) return;
+    if (HAS_GSAP) {
+        gsap.to(window, { scrollTo: { y: target, autoKill: true }, duration: REDUCED ? 0 : 1, ease: 'power3.inOut' });
+    } else {
+        target.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth' });
+    }
+}
+
+// ============================================================
+// LEGACY (cyan) / ARES (red) palette switch
+// ============================================================
+function initMode() {
+    const btn = document.getElementById('mode-toggle');
+    const label = document.getElementById('mode-label');
+    const apply = (ares) => {
+        document.body.classList.toggle('ares', ares);
+        btn.setAttribute('aria-pressed', String(ares));
+        label.textContent = ares ? 'ARES' : 'LEGACY';
+        document.querySelector('meta[name="theme-color"]').content = ares ? '#100000' : '#000000';
+        window.dispatchEvent(new Event('gridmode'));
+    };
+    let saved = false;
+    try { saved = localStorage.getItem('grid-mode') === 'ares'; } catch (e) { /* storage blocked */ }
+    apply(saved);
+    btn.addEventListener('click', () => {
+        const ares = !document.body.classList.contains('ares');
+        apply(ares);
+        try { localStorage.setItem('grid-mode', ares ? 'ares' : 'legacy'); } catch (e) { /* storage blocked */ }
+    });
+}
+
+// ============================================================
+// BOOT SEQUENCE (once per tab session)
+// ============================================================
+function initBoot(onDone) {
+    const boot = document.getElementById('boot');
+    const log = document.getElementById('boot-log');
+    const fill = document.getElementById('boot-bar-fill');
+    let seen = false;
+    try { seen = sessionStorage.getItem('booted') === '1'; } catch (e) { /* storage blocked */ }
+
+    let finished = false;
+    const finish = () => {
+        if (finished) return;
+        finished = true;
+        boot.classList.add('done');
+        try { sessionStorage.setItem('booted', '1'); } catch (e) { /* storage blocked */ }
+        window.removeEventListener('keydown', finish);
+        boot.removeEventListener('click', finish);
+        onDone();
+    };
+    if (seen || REDUCED) { boot.classList.add('done'); finished = true; onDone(); return; }
+
+    window.addEventListener('keydown', finish);
+    boot.addEventListener('click', finish);
+
+    const lines = [
+        '> ESTABLISHING LINK ............ OK',
+        '> LOADING USER PROGRAM ......... OK',
+        '> COMPILING PROJECT ARCHIVE .... 8 FOUND',
+        '> CALIBRATING LIGHT LINES ...... OK',
+        '> WELCOME TO THE GRID.'
+    ];
+    let i = 0;
+    const step = () => {
+        if (finished) return;
+        if (i < lines.length) {
+            log.textContent += (i ? '\n' : '') + lines[i];
+            i++;
+            fill.style.width = (i / lines.length * 100) + '%';
+            setTimeout(step, 260);
+        } else {
+            setTimeout(finish, 350);
+        }
+    };
+    setTimeout(step, 200);
+}
+
+// ============================================================
+// THE GRID — perspective floor with racing light cycles
+// ============================================================
+function initGrid() {
+    const canvas = document.getElementById('grid-canvas');
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let width = 0;
-    let height = 0;
-    let dpr = 1;
-    let cols = 0;
-    let rows = 0;
-    let nodes = [];
-    const CELL_SIZE = 54; // Spacing in CSS pixels
+    let w = 0, h = 0, dpr = 1, horizon = 0, focal = 0;
+    let colA = '#00eaff', colB = '#ff9a1f', rgbA = '0,234,255';
+    const CAM_H = 60, NEAR = 8, FAR = 900, CELL = 40;
+    let camZ = 0, speed = 0.6, extra = 0;
+    const mouse = { x: 0.5, y: 0.5, sx: 0.5 };
+    let lastScroll = window.scrollY;
+    let raf = 0;
 
-    // Mouse telemetry with smooth lerp
-    let mouse = { x: -9999, y: -9999, active: false };
-    let smoothMouse = { x: -9999, y: -9999 };
-    let rafId = null;
-    let isSleeping = false;
-
-    function resizeMesh() {
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        width = window.innerWidth;
-        height = window.innerHeight;
-
-        canvas.width = Math.floor(width * dpr);
-        canvas.height = Math.floor(height * dpr);
-        canvas.style.width = width + 'px';
-        canvas.style.height = height + 'px';
-
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.scale(dpr, dpr);
-
-        cols = Math.ceil(width / CELL_SIZE) + 2;
-        rows = Math.ceil(height / CELL_SIZE) + 2;
-
-        nodes = [];
-        for (let j = 0; j < rows; j++) {
-            const rowArr = [];
-            for (let i = 0; i < cols; i++) {
-                rowArr.push({
-                    baseX: (i - 1) * CELL_SIZE,
-                    baseY: (j - 1) * CELL_SIZE,
-                    x: (i - 1) * CELL_SIZE,
-                    y: (j - 1) * CELL_SIZE,
-                    phaseX: i * 0.42 + j * 0.28,
-                    phaseY: i * 0.25 + j * 0.47
-                });
-            }
-            nodes.push(rowArr);
-        }
+    function readColors() {
+        const cs = getComputedStyle(document.body);
+        colA = cs.getPropertyValue('--c').trim() || colA;
+        colB = cs.getPropertyValue('--c2').trim() || colB;
+        rgbA = cs.getPropertyValue('--c-rgb').trim() || rgbA;
     }
 
-    // Passive pointer listeners
-    window.addEventListener('pointermove', (e) => {
-        mouse.x = e.clientX;
-        mouse.y = e.clientY;
-        mouse.active = true;
-    }, { passive: true });
+    function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth; h = window.innerHeight;
+        canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        horizon = h * 0.52;
+        focal = h * 0.9;
+    }
 
-    window.addEventListener('pointerleave', () => {
-        mouse.active = false;
-        mouse.x = -9999;
-        mouse.y = -9999;
-    });
+    // world (x, z) on the floor -> screen
+    const cx = () => w / 2 + (mouse.sx - 0.5) * -w * 0.25;
+    function project(x, z) {
+        const s = focal / z;
+        return [cx() + x * s, horizon + CAM_H * s];
+    }
 
-    let startTime = performance.now();
+    // --- light cycles ---
+    const DIRS = [[0, 1], [1, 0], [0, -1], [-1, 0]];
+    const cycles = [];
+    function spawn(c) {
+        c.x = Math.round((Math.random() - 0.5) * 30) * CELL;
+        c.z = camZ + Math.round((200 + Math.random() * 500) / CELL) * CELL;
+        c.dir = Math.floor(Math.random() * 4);
+        c.trail = [[c.x, c.z]];
+        c.v = 3 + Math.random() * 2.5;
+        c.dist = 0;
+        return c;
+    }
+    for (let i = 0; i < 4; i++) cycles.push(spawn({ color: i % 2 ? 'B' : 'A' }));
 
-    function renderMeshFrame(now) {
-        if (isSleeping) return;
-
-        const time = (now - startTime) * 0.001;
-
-        // Smooth mouse lerping
-        if (mouse.active) {
-            smoothMouse.x += (mouse.x - smoothMouse.x) * 0.12;
-            smoothMouse.y += (mouse.y - smoothMouse.y) * 0.12;
-        } else {
-            smoothMouse.x = -9999;
-            smoothMouse.y = -9999;
-        }
-
-        ctx.clearRect(0, 0, width, height);
-
-        const INFLUENCE_RADIUS = 140;
-        const INFLUENCE_SQ = INFLUENCE_RADIUS * INFLUENCE_RADIUS;
-
-        // 1. Update node physics
-        for (let j = 0; j < rows; j++) {
-            const rowArr = nodes[j];
-            for (let i = 0; i < cols; i++) {
-                const node = rowArr[i];
-
-                // Gentle ambient trigonometric drift (3.2px max)
-                const ambX = Math.sin(time * 0.8 + node.phaseX) * 3.2;
-                const ambY = Math.cos(time * 0.9 + node.phaseY) * 3.2;
-
-                let targetX = node.baseX + ambX;
-                let targetY = node.baseY + ambY;
-
-                // Mouse interaction (gentle spring displacement)
-                if (mouse.active) {
-                    const dx = targetX - smoothMouse.x;
-                    const dy = targetY - smoothMouse.y;
-                    const distSq = dx * dx + dy * dy;
-
-                    if (distSq < INFLUENCE_SQ && distSq > 1) {
-                        const dist = Math.sqrt(distSq);
-                        const force = (1 - dist / INFLUENCE_RADIUS);
-                        targetX += (dx / dist) * force * 22;
-                        targetY += (dy / dist) * force * 22;
-                    }
-                }
-
-                // Spring physics integration
-                node.x += (targetX - node.x) * 0.12;
-                node.y += (targetY - node.y) * 0.12;
+    function stepCycle(c) {
+        const [dx, dz] = DIRS[c.dir];
+        c.x += dx * c.v; c.z += dz * c.v; c.dist += c.v;
+        if (c.dist >= CELL) {
+            c.dist = 0;
+            c.x = Math.round(c.x / CELL) * CELL; c.z = Math.round(c.z / CELL) * CELL;
+            if (Math.random() < 0.28) {
+                c.trail.push([c.x, c.z]);
+                c.dir = (c.dir + (Math.random() < 0.5 ? 1 : 3)) % 4;
             }
         }
+        if (c.trail.length > 14) c.trail.shift();
+        const rel = c.z - camZ;
+        if (rel < NEAR * 2 || rel > FAR || Math.abs(c.x) > 2000) spawn(c);
+    }
 
-        // 2. BATCH DRAW CALL 1: Render All Grid Lines in a Single Stroke
+    // clip a floor segment to z >= NEAR before projecting
+    function seg(a, b) {
+        let [x1, z1] = a, [x2, z2] = b;
+        z1 -= camZ; z2 -= camZ;
+        if (z1 < NEAR && z2 < NEAR) return null;
+        if (z1 < NEAR) { const t = (NEAR - z1) / (z2 - z1); x1 += (x2 - x1) * t; z1 = NEAR; }
+        if (z2 < NEAR) { const t = (NEAR - z2) / (z1 - z2); x2 += (x1 - x2) * t; z2 = NEAR; }
+        return [project(x1, z1), project(x2, z2)];
+    }
+
+    function drawCycle(c) {
+        const col = c.color === 'A' ? colA : colB;
+        const pts = c.trail.concat([[c.x, c.z]]);
+        ctx.strokeStyle = col;
+        ctx.shadowColor = col;
+        ctx.shadowBlur = 12;
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.lineWidth = 1.0;
-        ctx.strokeStyle = 'rgba(160, 160, 185, 0.055)';
-
-        // Horizontal line strands
-        for (let j = 0; j < rows; j++) {
-            ctx.moveTo(nodes[j][0].x, nodes[j][0].y);
-            for (let i = 1; i < cols; i++) {
-                ctx.lineTo(nodes[j][i].x, nodes[j][i].y);
-            }
+        for (let i = 0; i < pts.length - 1; i++) {
+            const s = seg(pts[i], pts[i + 1]);
+            if (!s) continue;
+            ctx.moveTo(s[0][0], s[0][1]);
+            ctx.lineTo(s[1][0], s[1][1]);
         }
+        ctx.stroke();
+        // head
+        const rel = c.z - camZ;
+        if (rel > NEAR) {
+            const [hx, hy] = project(c.x, rel);
+            ctx.fillStyle = '#fff';
+            ctx.beginPath(); ctx.arc(hx, hy, Math.max(1.5, 160 / rel), 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.shadowBlur = 0;
+    }
 
-        // Vertical line strands
-        for (let i = 0; i < cols; i++) {
-            ctx.moveTo(nodes[0][i].x, nodes[0][i].y);
-            for (let j = 1; j < rows; j++) {
-                ctx.lineTo(nodes[j][i].x, nodes[j][i].y);
-            }
+    function frame() {
+        // scroll velocity speeds up the ride
+        const sy = window.scrollY;
+        extra = Math.min(25, extra + Math.abs(sy - lastScroll) * 0.08);
+        lastScroll = sy;
+        extra *= 0.92;
+        camZ += speed + extra;
+        mouse.sx += (mouse.x - mouse.sx) * 0.05;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // horizon glow
+        const g = ctx.createLinearGradient(0, horizon - 120, 0, horizon + 40);
+        g.addColorStop(0, `rgba(${rgbA},0)`);
+        g.addColorStop(0.75, `rgba(${rgbA},0.16)`);
+        g.addColorStop(1, `rgba(${rgbA},0)`);
+        ctx.fillStyle = g;
+        ctx.fillRect(0, horizon - 120, w, 160);
+
+        // floor grid
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = `rgba(${rgbA},0.22)`;
+        ctx.beginPath();
+        const span = 40;
+        for (let i = -span; i <= span; i++) {
+            const [x1, y1] = project(i * CELL, NEAR);
+            const [x2, y2] = project(i * CELL, FAR);
+            ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+        }
+        const off = camZ % CELL;
+        for (let z = CELL - off; z < FAR; z += CELL) {
+            if (z < NEAR) continue;
+            const y = horizon + CAM_H * focal / z;
+            if (y > h + 2) continue;
+            ctx.moveTo(0, y); ctx.lineTo(w, y);
         }
         ctx.stroke();
 
-        // 3. BATCH DRAW CALL 2: Render All Vertex Dots in a Single Fill
-        ctx.beginPath();
-        for (let j = 0; j < rows; j++) {
-            for (let i = 0; i < cols; i++) {
-                const node = nodes[j][i];
-                ctx.moveTo(node.x + 1.2, node.y);
-                ctx.arc(node.x, node.y, 1.2, 0, Math.PI * 2);
-            }
-        }
-        ctx.fillStyle = 'rgba(180, 180, 210, 0.22)';
-        ctx.fill();
+        // fade distant lines into the horizon
+        const fade = ctx.createLinearGradient(0, horizon, 0, horizon + h * 0.18);
+        fade.addColorStop(0, 'rgba(0,0,0,1)');
+        fade.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = fade;
+        ctx.fillRect(0, horizon, w, h * 0.18);
 
-        // 4. Subtle Cursor Mesh Highlight Aura
-        if (mouse.active && smoothMouse.x > -100 && smoothMouse.x < width + 100) {
-            const aura = ctx.createRadialGradient(
-                smoothMouse.x, smoothMouse.y, 0,
-                smoothMouse.x, smoothMouse.y, INFLUENCE_RADIUS
-            );
-            aura.addColorStop(0, 'rgba(180, 200, 230, 0.06)');
-            aura.addColorStop(1, 'rgba(180, 200, 230, 0)');
-            ctx.fillStyle = aura;
-            ctx.beginPath();
-            ctx.arc(smoothMouse.x, smoothMouse.y, INFLUENCE_RADIUS, 0, Math.PI * 2);
-            ctx.fill();
-        }
+        // horizon line
+        ctx.strokeStyle = colA; ctx.shadowColor = colA; ctx.shadowBlur = 16; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(0, horizon); ctx.lineTo(w, horizon); ctx.stroke();
+        ctx.shadowBlur = 0;
 
-        rafId = requestAnimationFrame(renderMeshFrame);
+        cycles.forEach(c => { stepCycle(c); drawCycle(c); });
+
+        raf = requestAnimationFrame(frame);
     }
 
-    // Page Visibility API: Sleep when tab is hidden (Zero idle CPU)
+    window.addEventListener('pointermove', e => { mouse.x = e.clientX / w; mouse.y = e.clientY / h; }, { passive: true });
+    window.addEventListener('gridmode', readColors);
+    let t = 0;
+    window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(resize, 120); });
     document.addEventListener('visibilitychange', () => {
-        if (document.hidden) {
-            isSleeping = true;
-            if (rafId) cancelAnimationFrame(rafId);
-        } else {
-            isSleeping = false;
-            startTime = performance.now();
-            rafId = requestAnimationFrame(renderMeshFrame);
-        }
+        cancelAnimationFrame(raf);
+        if (!document.hidden && !REDUCED) raf = requestAnimationFrame(frame);
     });
 
-    resizeMesh();
-    renderMeshFrame(performance.now());
+    readColors();
+    resize();
+    if (REDUCED) { speed = 0; frame(); cancelAnimationFrame(raf); } else frame();
+}
 
-    let resizeTimer = null;
-    window.addEventListener('resize', () => {
-        clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(resizeMesh, 120);
+// ============================================================
+// HERO NAME DECODE
+// ============================================================
+function scrambleName() {
+    const el = document.querySelector('.hero-name');
+    if (!el) return;
+    const final = el.dataset.text;
+    const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<>/\\|#';
+    const run = () => {
+        if (REDUCED || el.dataset.busy) return;
+        el.dataset.busy = '1';
+        let frame = 0;
+        const total = 24;
+        const tick = () => {
+            frame++;
+            el.textContent = final.split('').map((ch, i) => {
+                if (ch === ' ') return ' ';
+                return frame / total > i / final.length ? ch : glyphs[Math.floor(Math.random() * glyphs.length)];
+            }).join('');
+            if (frame < total) requestAnimationFrame(tick);
+            else { el.textContent = final; delete el.dataset.busy; }
+        };
+        tick();
+    };
+    run();
+    el.addEventListener('mouseenter', run);
+}
+
+// ============================================================
+// DISC CURSOR + CLICK PULSE
+// ============================================================
+function initCursor() {
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const disc = document.getElementById('disc-cursor');
+    let x = -100, y = -100, dx = -100, dy = -100;
+    window.addEventListener('pointermove', e => {
+        x = e.clientX; y = e.clientY;
+        disc.classList.add('on');
+        disc.classList.toggle('hover', !!e.target.closest('a, button, .project-card, .domain-card, .skill-tag'));
+    }, { passive: true });
+    document.documentElement.addEventListener('mouseleave', () => disc.classList.remove('on'));
+    const loop = () => {
+        dx += (x - dx) * 0.25; dy += (y - dy) * 0.25;
+        disc.style.transform = `translate(${dx}px, ${dy}px)`;
+        requestAnimationFrame(loop);
+    };
+    loop();
+
+    if (REDUCED) return;
+    window.addEventListener('pointerdown', e => {
+        const p = document.createElement('span');
+        p.className = 'pulse';
+        p.style.left = e.clientX + 'px';
+        p.style.top = e.clientY + 'px';
+        document.body.appendChild(p);
+        p.addEventListener('animationend', () => p.remove());
     });
 }
 
 // ============================================================
-// 2. GOOGLE GEMINI PINNED HORIZONTAL PROJECTS SCROLL
-// Driven strictly by native vertical page scroll
-// Zero wheel hijacking, zero freezing, 100% fluid pass-through
+// PROJECTS — pinned horizontal ride on desktop, swipe on touch
 // ============================================================
-function initProjectsPinnedScroll() {
+function initProjects() {
     const section = document.getElementById('projects');
     const viewport = document.getElementById('projects-viewport');
     const track = document.getElementById('projects-track');
-    const prevBtn = document.getElementById('proj-prev-btn');
-    const nextBtn = document.getElementById('proj-next-btn');
-    const counterCurrent = document.getElementById('projects-counter-current');
-    const progressThumb = document.getElementById('projects-progress-thumb');
-    const cards = document.querySelectorAll('.project-card');
+    const prev = document.getElementById('proj-prev-btn');
+    const next = document.getElementById('proj-next-btn');
+    const counter = document.getElementById('projects-counter-current');
+    const thumb = document.getElementById('projects-progress-thumb');
+    const cards = track.querySelectorAll('.project-card');
+    const total = cards.length;
+    document.getElementById('projects-counter-total').textContent = String(total).padStart(2, '0');
 
-    if (!section || !viewport || !track || cards.length === 0) return;
-
-    const totalCards = cards.length;
-
-    // Helper: calculate exact travel distance needed
-    function getScrollDistance() {
-        const endMargin = Math.max(60, window.innerWidth * 0.06);
-        return Math.max(0, track.scrollWidth - viewport.clientWidth + endMargin);
+    function setProgress(p) {
+        p = Math.min(1, Math.max(0, p || 0));
+        thumb.style.transform = `scaleX(${Math.max(1 / total, p)})`;
+        const idx = Math.round(p * (total - 1));
+        counter.textContent = String(idx + 1).padStart(2, '0');
+        prev.disabled = p <= 0.01;
+        next.disabled = p >= 0.99;
     }
 
-    // Clean up any pre-existing ScrollTriggers for this section
-    ScrollTrigger.getAll().forEach(st => {
-        if (st.trigger === section || (st.vars && st.vars.trigger === section)) {
-            st.kill();
+    let mode = null;   // 'pin' or 'native'
+    let pinST = null;
+
+    // ----- native (touch / no GSAP) -----
+    const nativeProgress = () => {
+        const max = viewport.scrollWidth - viewport.clientWidth;
+        setProgress(max > 0 ? viewport.scrollLeft / max : 0);
+    };
+    viewport.addEventListener('scroll', () => { if (mode === 'native') nativeProgress(); }, { passive: true });
+
+    function stepBy(dir) {
+        if (mode === 'pin' && pinST) {
+            const cur = Math.round(pinST.progress * (total - 1));
+            const target = Math.min(total - 1, Math.max(0, cur + dir)) / (total - 1);
+            const y = pinST.start + target * (pinST.end - pinST.start);
+            gsap.to(window, { scrollTo: y, duration: REDUCED ? 0 : 0.6, ease: 'power2.out' });
+        } else {
+            const cardW = cards[0].getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 0);
+            viewport.scrollBy({ left: dir * cardW, behavior: REDUCED ? 'auto' : 'smooth' });
         }
+    }
+    prev.addEventListener('click', () => stepBy(-1));
+    next.addEventListener('click', () => stepBy(1));
+
+    window.addEventListener('keydown', e => {
+        if (document.body.classList.contains('locked')) return;
+        const r = section.getBoundingClientRect();
+        if (r.top > window.innerHeight * 0.5 || r.bottom < window.innerHeight * 0.5) return;
+        if (e.key === 'ArrowRight') { e.preventDefault(); stepBy(1); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); stepBy(-1); }
     });
 
-    // GSAP ScrollTrigger Horizontal Pinning Tween
-    const horizontalTween = gsap.to(track, {
-        x: () => -getScrollDistance(),
-        ease: "none",
-        scrollTrigger: {
-            trigger: section,
-            start: "top top",
-            end: () => `+=${getScrollDistance()}`,
-            pin: true,
-            pinSpacing: true,
-            scrub: 0.8, // 0.8s smooth scrub inertia matching Google Gemini feel
-            invalidateOnRefresh: true,
-            anticipatePin: 1,
-            onUpdate: (self) => {
-                const progress = self.progress; // 0.0 to 1.0
+    if (!HAS_GSAP) { mode = 'native'; nativeProgress(); return; }
 
-                // 1. Update Progress Bar Thumb
-                if (progressThumb) {
-                    const thumbShift = progress * (totalCards - 1) * 100;
-                    progressThumb.style.transform = `translateX(${thumbShift}%)`;
-                }
-
-                // 2. Update Active Card Counter (01 to 08)
-                const activeIdx = Math.min(totalCards - 1, Math.round(progress * (totalCards - 1)));
-                if (counterCurrent) {
-                    const formatted = String(activeIdx + 1).padStart(2, '0');
-                    if (counterCurrent.textContent !== formatted) {
-                        counterCurrent.textContent = formatted;
-                    }
-                }
-
-                // 3. Update Prev / Next Buttons disabled state
-                if (prevBtn) prevBtn.disabled = (progress <= 0.015);
-                if (nextBtn) nextBtn.disabled = (progress >= 0.985);
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 769px)', () => {
+        mode = 'pin';
+        document.documentElement.classList.remove('native-scroll');
+        viewport.scrollLeft = 0;
+        const dist = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
+        const tween = gsap.to(track, {
+            x: () => -dist(),
+            ease: 'none',
+            scrollTrigger: {
+                trigger: section,
+                start: 'top top',
+                end: () => '+=' + dist(),
+                pin: true,
+                scrub: 0.6,
+                invalidateOnRefresh: true,
+                anticipatePin: 1,
+                onUpdate: self => setProgress(self.progress)
             }
-        }
-    });
-
-    // Prev Button: Smooth-scroll the window vertically to the previous card scroll offset
-    if (prevBtn) {
-        prevBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            const st = horizontalTween.scrollTrigger;
-            if (!st) return;
-            const currentProgress = st.progress;
-            const targetProgress = Math.max(0, currentProgress - (1 / (totalCards - 1)));
-            const targetScrollY = st.start + targetProgress * (st.end - st.start);
-            gsap.to(window, {
-                scrollTo: targetScrollY,
-                duration: 0.5,
-                ease: "power2.out"
-            });
         });
-    }
-
-    // Next Button: Smooth-scroll the window vertically to the next card scroll offset
-    if (nextBtn) {
-        nextBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            const st = horizontalTween.scrollTrigger;
-            if (!st) return;
-            const currentProgress = st.progress;
-            const targetProgress = Math.min(1, currentProgress + (1 / (totalCards - 1)));
-            const targetScrollY = st.start + targetProgress * (st.end - st.start);
-            gsap.to(window, {
-                scrollTo: targetScrollY,
-                duration: 0.5,
-                ease: "power2.out"
-            });
-        });
-    }
-
-    // Keyboard Arrow navigation when section is in view
-    window.addEventListener('keydown', (e) => {
-        const st = horizontalTween.scrollTrigger;
-        if (!st || !st.isActive) return;
-        if (e.key === 'ArrowRight' && nextBtn && !nextBtn.disabled) {
-            nextBtn.click();
-        } else if (e.key === 'ArrowLeft' && prevBtn && !prevBtn.disabled) {
-            prevBtn.click();
-        }
+        pinST = tween.scrollTrigger;
+        setProgress(0);
+        return () => {
+            pinST = null;
+            mode = 'native';
+            document.documentElement.classList.add('native-scroll');
+            nativeProgress();
+        };
     });
+    mm.add('(max-width: 768px)', () => { mode = 'native'; nativeProgress(); });
+
+    // images change card heights -> recompute pin distances once they load
+    window.addEventListener('load', () => ScrollTrigger.refresh());
 }
 
 // ============================================================
-// 3. PROJECT DETAILS MODAL
+// 3D CARD TILT
 // ============================================================
-function initProjectModal() {
-    let modalOverlay = document.querySelector('.modal-overlay');
-    if (!modalOverlay) {
-        modalOverlay = document.createElement('div');
-        modalOverlay.className = 'modal-overlay';
-        modalOverlay.setAttribute('role', 'dialog');
-        modalOverlay.setAttribute('aria-modal', 'true');
-        modalOverlay.innerHTML = `
-            <div class="modal-content-box">
-                <button class="modal-close" aria-label="Close modal"><i class="fa-solid fa-xmark"></i></button>
-                <div class="modal-body"></div>
-            </div>
-        `;
-        document.body.appendChild(modalOverlay);
-    }
-
-    const modalClose = modalOverlay.querySelector('.modal-close');
-    const modalBody = modalOverlay.querySelector('.modal-body');
-
-    function closeModal() {
-        modalOverlay.classList.remove('active');
-        document.body.style.overflow = 'auto';
-    }
-
-    // Attach click listeners to cards
+function initTilt() {
+    if (REDUCED || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
     document.querySelectorAll('.project-card').forEach(card => {
-        function triggerOpen(e) {
-            if (e.target.closest('a')) return;
+        card.addEventListener('pointermove', e => {
+            const r = card.getBoundingClientRect();
+            const px = (e.clientX - r.left) / r.width - 0.5;
+            const py = (e.clientY - r.top) / r.height - 0.5;
+            card.style.transform = `perspective(900px) rotateY(${px * 10}deg) rotateX(${-py * 10}deg) translateY(-6px)`;
+        });
+        card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+    });
+}
 
-            const details = card.querySelector('.project-details');
-            if (details) {
-                modalBody.innerHTML = details.innerHTML;
-                modalOverlay.classList.add('active');
-                document.body.style.overflow = 'hidden';
-            }
-        }
+// ============================================================
+// PROJECT MODAL
+// ============================================================
+function initModal() {
+    const modal = document.getElementById('modal');
+    const body = document.getElementById('modal-body');
+    const close = document.getElementById('modal-close');
+    let opener = null;
 
-        card.addEventListener('click', triggerOpen);
-        card.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                triggerOpen(e);
-            }
+    function open(card) {
+        const details = card.querySelector('.project-details');
+        if (!details) return;
+        opener = card;
+        body.innerHTML = details.innerHTML;
+        modal.hidden = false;
+        lockScroll(true);
+        requestAnimationFrame(() => modal.classList.add('open'));
+        modal.querySelector('.modal-box').scrollTop = 0;
+        close.focus();
+    }
+    function shut() {
+        if (modal.hidden) return;
+        modal.classList.remove('open');
+        lockScroll(false);
+        setTimeout(() => { modal.hidden = true; body.innerHTML = ''; }, REDUCED ? 0 : 300);
+        if (opener) opener.focus({ preventScroll: true });
+    }
+
+    document.querySelectorAll('.project-card').forEach(card => {
+        card.setAttribute('role', 'button');
+        card.setAttribute('aria-haspopup', 'dialog');
+        card.addEventListener('click', e => { if (!e.target.closest('a')) open(card); });
+        card.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(card); }
         });
     });
 
-    modalClose.addEventListener('click', closeModal);
-    modalOverlay.addEventListener('click', (e) => {
-        if (e.target === modalOverlay) closeModal();
-    });
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && modalOverlay.classList.contains('active')) {
-            closeModal();
+    close.addEventListener('click', shut);
+    modal.addEventListener('click', e => { if (e.target === modal) shut(); });
+    document.addEventListener('keydown', e => {
+        if (modal.hidden) return;
+        if (e.key === 'Escape') shut();
+        if (e.key === 'Tab') {
+            // keep focus inside the dialog
+            const f = modal.querySelectorAll('button, a[href]');
+            const first = f[0], last = f[f.length - 1];
+            if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+            else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
         }
     });
 }
 
 // ============================================================
-// 4. NAVIGATION, SMOOTH SCROLL & ACTIVE LINK TRACKER
+// NAVIGATION
 // ============================================================
-function initNavAndScroll() {
+function initNav() {
     const navbar = document.getElementById('navbar');
-    const hamburger = document.getElementById('hamburger');
-    const mobileMenu = document.getElementById('mobile-menu');
+    const burger = document.getElementById('hamburger');
+    const menu = document.getElementById('mobile-menu');
 
-    // Smooth scroll for anchor links
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function (e) {
-            const href = this.getAttribute('href');
-            if (href === '#' || href === '') return;
+    function setMenu(openState) {
+        menu.classList.toggle('active', openState);
+        burger.classList.toggle('active', openState);
+        burger.setAttribute('aria-expanded', String(openState));
+        menu.setAttribute('aria-hidden', String(!openState));
+        lockScroll(openState);
+    }
+    burger.addEventListener('click', () => setMenu(!menu.classList.contains('active')));
+    window.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('active')) setMenu(false); });
 
-            // Close mobile menu if open
-            if (mobileMenu && mobileMenu.classList.contains('active')) {
-                mobileMenu.classList.remove('active');
-                hamburger && hamburger.classList.remove('active');
-                hamburger && hamburger.setAttribute('aria-expanded', 'false');
-                document.body.style.overflow = 'auto';
-            }
-
-            if (href === '#projects') {
-                e.preventDefault();
-                gsap.to(window, {
-                    scrollTo: { y: 0 },
-                    duration: 0.8,
-                    ease: "power2.inOut"
-                });
-                return;
-            }
-
-            const target = document.querySelector(href);
-            if (target) {
-                e.preventDefault();
-                gsap.to(window, {
-                    scrollTo: { y: target, offsetY: 70 },
-                    duration: 0.9,
-                    ease: "power3.inOut"
-                });
-            }
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+        a.addEventListener('click', e => {
+            const target = document.querySelector(a.getAttribute('href'));
+            if (!target) return;
+            e.preventDefault();
+            if (menu.classList.contains('active')) setMenu(false);
+            scrollToTarget(target);
         });
     });
 
-    // Navbar scroll background shift
-    if (navbar) {
-        ScrollTrigger.create({
-            start: 'top -60',
-            onUpdate: (self) => {
-                if (self.scroll() > 60) {
-                    navbar.classList.add('scrolled');
-                } else {
-                    navbar.classList.remove('scrolled');
-                }
-            }
+    const onScroll = () => navbar.classList.toggle('scrolled', window.scrollY > 40);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    // active link: whichever section crosses the middle of the screen
+    const links = document.querySelectorAll('.nav-links a[data-nav]');
+    const io = new IntersectionObserver(entries => {
+        entries.forEach(en => {
+            if (!en.isIntersecting) return;
+            links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + en.target.id));
         });
-    }
+    }, { rootMargin: '-50% 0px -50% 0px' });
+    document.querySelectorAll('#hero, #projects, #about, #skills, #contact').forEach(s => io.observe(s));
+}
 
-    // Mobile Hamburger Toggle
-    if (hamburger && mobileMenu) {
-        hamburger.addEventListener('click', () => {
-            const isOpen = mobileMenu.classList.toggle('active');
-            hamburger.classList.toggle('active');
-            hamburger.setAttribute('aria-expanded', String(isOpen));
-            document.body.style.overflow = isOpen ? 'hidden' : 'auto';
+// ============================================================
+// SCROLL REVEAL
+// ============================================================
+function initReveal() {
+    const io = new IntersectionObserver(entries => {
+        entries.forEach(en => {
+            if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
         });
-    }
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+}
 
-    // Active Nav Highlighting on Scroll
-    const sections = document.querySelectorAll('section, footer');
-    const navLinks = document.querySelectorAll('.nav-links a[data-nav]');
-
-    ScrollTrigger.create({
-        trigger: 'body',
-        start: 'top top',
-        end: 'bottom bottom',
-        onUpdate: () => {
-            let currentId = '';
-            sections.forEach(sec => {
-                const top = sec.offsetTop - 120;
-                if (window.scrollY >= top) {
-                    currentId = sec.getAttribute('id');
-                }
-            });
-
-            navLinks.forEach(link => {
-                link.classList.remove('active-nav');
-                if (link.getAttribute('href') === `#${currentId}`) {
-                    link.classList.add('active-nav');
-                }
-            });
-        }
+// ============================================================
+// TELEMETRY COUNTERS
+// ============================================================
+function initCounters() {
+    document.querySelectorAll('.telemetry-value').forEach(el => {
+        const target = parseInt(el.dataset.count, 10);
+        if (isNaN(target) || REDUCED) return;
+        const start = performance.now(), dur = 1400;
+        const tick = now => {
+            const t = Math.min(1, (now - start) / dur);
+            el.textContent = Math.round(target * (1 - Math.pow(1 - t, 3)));
+            if (t < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
     });
 }
 
 // ============================================================
-// 5. TELEMETRY KPI COUNTERS
+// COPY EMAIL (falls back to the mailto: link if clipboard is blocked)
 // ============================================================
-function initTelemetryCounters() {
-    const values = document.querySelectorAll('.telemetry-value');
-    values.forEach(el => {
-        const target = parseInt(el.dataset.count, 10);
-        if (isNaN(target)) return;
-
-        ScrollTrigger.create({
-            trigger: el,
-            start: 'top 85%',
-            once: true,
-            onEnter: () => {
-                gsap.fromTo(el,
-                    { innerText: 0 },
-                    {
-                        innerText: target,
-                        duration: 1.5,
-                        ease: "power2.out",
-                        snap: { innerText: 1 },
-                        onUpdate: function () {
-                            el.textContent = Math.round(parseFloat(el.textContent));
-                        }
-                    }
-                );
-            }
+function initCopy() {
+    document.querySelectorAll('[data-copy]').forEach(el => {
+        el.addEventListener('click', e => {
+            if (!navigator.clipboard || !window.isSecureContext) return; // let mailto: open
+            e.preventDefault();
+            const label = el.querySelector('[data-copy-label]');
+            const original = label.textContent;
+            navigator.clipboard.writeText(el.dataset.copy).then(() => {
+                label.textContent = 'Copied!';
+                setTimeout(() => { label.textContent = original; }, 2000);
+            }).catch(() => { window.location.href = el.href; });
         });
     });
 }

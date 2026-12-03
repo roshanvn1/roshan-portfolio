@@ -1,588 +1,554 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="native-scroll">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Roshan V N | Electronics Engineer &amp; Innovator</title>
-    <!-- SEO Optimization -->
     <meta name="description"
         content="Roshan V N - Electronics &amp; Communication Engineering Student and Innovator. Explore my portfolio spanning Robotics, Embedded Systems, SLAM, and Hardware Design.">
     <meta name="keywords"
         content="Roshan V N, Roshan VN, Electronics Engineer, Electronics and Communication Engineering, Robotics, Embedded Systems, Hardware Design, SLAM Robot, Kerala">
     <meta name="author" content="Roshan V N">
+    <meta name="theme-color" content="#000000">
 
-    <!-- Open Graph (Social Sharing & SEO) -->
     <meta property="og:title" content="Roshan V N | Electronics Engineer &amp; Innovator">
     <meta property="og:description"
         content="Portfolio of Roshan V N, an Electronics &amp; Communication Engineering Student specializing in Robotics, Embedded Systems, and innovative Hardware Design.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://roshanvn1.github.io/roshan-portfolio/">
 
-    <!-- Google Fonts: Space Grotesk, Inter, JetBrains Mono -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%2300eaff' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%2300eaff'/%3E%3C/svg%3E">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap"
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&amp;family=Rajdhani:wght@400;500;600;700&amp;family=Share+Tech+Mono&amp;display=swap"
         rel="stylesheet">
-    <!-- Font Awesome for Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
 </head>
 
-<body class="silicon-body">
-    <!-- Interactive Subtle Grey Mesh Canvas Background (Google Gemini Aesthetic) -->
-    <canvas id="bg-mesh-canvas" class="bg-mesh-canvas" aria-hidden="true"></canvas>
+<body>
+    <!-- Boot sequence (skipped on reduced motion / repeat visits in the same tab) -->
+    <div class="boot" id="boot" aria-hidden="true">
+        <div class="boot-disc"></div>
+        <pre class="boot-log" id="boot-log"></pre>
+        <div class="boot-bar"><span id="boot-bar-fill"></span></div>
+        <p class="boot-skip">click or press any key to skip</p>
+    </div>
 
-    <!-- Navigation Bar -->
+    <!-- The Grid -->
+    <canvas id="grid-canvas" class="grid-canvas" aria-hidden="true"></canvas>
+    <div class="scanlines" aria-hidden="true"></div>
+    <div class="disc-cursor" id="disc-cursor" aria-hidden="true"></div>
+
+    <!-- Navigation -->
     <nav class="navbar" id="navbar">
         <div class="nav-content">
-            <a href="#projects" class="logo" aria-label="Roshan V N Home">
-                <span class="logo-chip"><i class="fa-solid fa-microchip"></i></span>
+            <a href="#hero" class="logo" aria-label="Roshan V N Home">
+                <span class="logo-disc"></span>
                 <span class="logo-text">Roshan V N</span>
             </a>
             <ul class="nav-links" id="nav-links">
                 <li><a href="#projects" data-nav>Projects</a></li>
                 <li><a href="#about" data-nav>About</a></li>
                 <li><a href="#skills" data-nav>Skills</a></li>
-                <li><a href="#contact" class="nav-cta" data-nav>Contact</a></li>
+                <li><a href="#contact" data-nav>Contact</a></li>
             </ul>
-            <button class="hamburger" id="hamburger" aria-label="Toggle navigation" aria-expanded="false">
-                <span class="hamburger-line"></span>
-                <span class="hamburger-line"></span>
+            <button class="mode-toggle" id="mode-toggle" type="button" aria-pressed="false"
+                title="Switch grid colour">
+                <span class="mode-dot"></span><span class="mode-label" id="mode-label">LEGACY</span>
+            </button>
+            <button class="hamburger" id="hamburger" type="button" aria-label="Toggle navigation"
+                aria-expanded="false" aria-controls="mobile-menu">
+                <span></span><span></span>
             </button>
         </div>
     </nav>
 
-    <!-- Mobile Menu Overlay -->
-    <div class="mobile-menu-overlay" id="mobile-menu" aria-hidden="true">
-        <ul class="mobile-nav-links">
-            <li><a href="#projects" data-mobile-nav>Projects</a></li>
-            <li><a href="#about" data-mobile-nav>About</a></li>
-            <li><a href="#skills" data-mobile-nav>Skills</a></li>
-            <li><a href="#contact" data-mobile-nav>Contact</a></li>
+    <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+        <ul>
+            <li><a href="#projects">Projects</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#skills">Skills</a></li>
+            <li><a href="#contact">Contact</a></li>
         </ul>
     </div>
 
-    <!-- Projects Section (Google AI Reference: Sideways Scrolling Carousel) -->
-    <section id="projects" class="projects section-padding">
-        <div class="container projects-header-container">
-            <div class="projects-header-left">
-                <h2 class="section-title">
-                    My Projects <span><i class="fa-solid fa-rocket"></i></span>
-                </h2>
-                <p class="projects-subtitle">Each project is a hands-on exploration. Click any card for full details.</p>
+    <main>
+        <!-- Hero -->
+        <section id="hero" class="hero">
+            <div class="hero-content">
+                <p class="hero-kicker"><span class="blink">&gt;</span> USER IDENTIFIED</p>
+                <h1 class="hero-name" data-text="Roshan V N">Roshan V N</h1>
+                <p class="hero-title">
+                    <i class="fa-solid fa-microchip"></i> Electronics Engineering Student &amp; Innovator
+                </p>
+
+                <div class="hero-btns">
+                    <a href="#projects" class="btn btn-primary">
+                        View My Work <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                    <a href="https://www.linkedin.com/in/roshan-v-n/" target="_blank" rel="noopener noreferrer"
+                        class="btn">
+                        <i class="fa-brands fa-linkedin"></i> LinkedIn
+                    </a>
+                    <a href="mailto:roshanvn1@gmail.com" class="btn" data-copy="roshanvn1@gmail.com"
+                        title="Copy to clipboard">
+                        <i class="fa-solid fa-envelope"></i> <span data-copy-label>roshanvn1@gmail.com</span>
+                    </a>
+                </div>
+
+                <div class="hero-telemetry">
+                    <div class="telemetry-card">
+                        <span class="telemetry-value" data-count="8">8</span>
+                        <span class="telemetry-label">Projects Built</span>
+                    </div>
+                    <div class="telemetry-card">
+                        <span class="telemetry-value" data-count="4">4</span>
+                        <span class="telemetry-label">Years Tinkering</span>
+                    </div>
+                    <div class="telemetry-card">
+                        <span class="telemetry-value" data-count="1">1</span>
+                        <span class="telemetry-label">Award Won</span>
+                    </div>
+                </div>
             </div>
 
-            <!-- Google AI Carousel Controls (Counter & Circular Prev/Next Buttons) -->
-            <div class="projects-controls" aria-label="Project carousel navigation">
-                <div class="projects-counter" aria-live="polite">
-                    <span class="counter-current" id="projects-counter-current">01</span>
-                    <span class="counter-sep">/</span>
-                    <span class="counter-total">08</span>
+            <a href="#projects" class="scroll-hint" aria-label="Scroll to projects">
+                <span>ENTER THE GRID</span>
+                <i class="fa-solid fa-chevron-down"></i>
+            </a>
+        </section>
+
+        <!-- Projects -->
+        <section id="projects" class="projects">
+            <div class="container projects-head">
+                <div>
+                    <p class="section-index">// 01</p>
+                    <h2 class="section-title">My Projects <i class="fa-solid fa-rocket"></i></h2>
+                    <p class="projects-subtitle">Each project is a hands-on exploration. Click any card for full details.</p>
                 </div>
-                <div class="projects-nav-btns">
-                    <button class="carousel-btn prev-btn" id="proj-prev-btn" aria-label="Previous project" disabled>
+                <div class="projects-controls" aria-label="Project carousel navigation">
+                    <div class="projects-counter" aria-live="polite">
+                        <span id="projects-counter-current">01</span><span class="sep">/</span><span id="projects-counter-total">08</span>
+                    </div>
+                    <button class="carousel-btn" id="proj-prev-btn" type="button" aria-label="Previous project" disabled>
                         <i class="fa-solid fa-chevron-left"></i>
                     </button>
-                    <button class="carousel-btn next-btn" id="proj-next-btn" aria-label="Next project">
+                    <button class="carousel-btn" id="proj-next-btn" type="button" aria-label="Next project">
                         <i class="fa-solid fa-chevron-right"></i>
                     </button>
                 </div>
             </div>
-        </div>
 
-        <!-- Horizontal Viewport with Bilateral Gradient Edge Fades -->
-        <div class="projects-viewport" id="projects-viewport">
-            <div class="viewport-fade fade-left" aria-hidden="true"></div>
-            <div class="projects-track" id="projects-track" role="region" aria-label="Projects horizontal track">
-                <!-- Project 1: Search & Rescue Snake Robot -->
-                <article class="project-card glass-card doppelrand" data-project="1" tabindex="0">
-                    <div class="project-image-box">
-                        <img src="https://via.placeholder.com/600x400/12141d/00f0ff?text=Add+Photo+Here"
-                            alt="Project Photo" class="project-image" loading="lazy">
-                        <div class="project-badge">ROBOTICS</div>
-                    </div>
-                    <div class="project-info">
-                        <h3 class="project-title">🐍 Search &amp; Rescue Snake Robot</h3>
-                        <p class="project-desc">A highly maneuverable snake robot designed to go underground to search for human bodies during disasters.</p>
-                        <div class="project-tags">
-                            <span class="tag">Robotics</span>
-                            <span class="tag">Embedded C</span>
-                            <span class="tag">Hardware</span>
+            <div class="projects-viewport" id="projects-viewport">
+                <div class="projects-track" id="projects-track" role="region" aria-label="Projects">
+    <article class="project-card" data-project="1" tabindex="0">
+                        <span class="card-id">PROGRAM 01</span>
+                        <div class="project-image-box">
+                            <div class="project-image project-image-empty" role="img" aria-label="Photo coming soon"><i class="fa-solid fa-camera"></i><span>IMAGE UPLOADING…</span></div>
+                            <div class="project-badge">ROBOTICS</div>
                         </div>
-                        <span class="project-read-more">Click for more details <i class="fa-solid fa-arrow-right"></i></span>
-                    </div>
-
-                    <div class="project-details" hidden>
-                        <h3>Search &amp; Rescue Snake Robot</h3>
-                        <p>A highly maneuverable snake robot designed to go underground to search for human bodies during disasters. It utilizes embedded C programming and complex mechanical linkages to mimic serpentine movement, making it uniquely capable of traversing uneven and challenging terrain. This project is ongoing, will update the details soon.</p>
-                        <a class="btn primary-btn modal-link-btn" href="#" style="margin-top: 1.5rem;" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-linkedin"></i> View Project Post</a>
-                    </div>
-                </article>
-
-                <!-- Project 2: SLAM Obstacle Avoiding Robot -->
-                <article class="project-card glass-card doppelrand" data-project="2" tabindex="0">
-                    <div class="project-image-box">
-                        <img src="images/slam_robot.jpg" alt="Project Photo" class="project-image" loading="lazy">
-                        <div class="project-badge">SLAM</div>
-                    </div>
-                    <div class="project-info">
-                        <h3 class="project-title">🤖 SLAM Obstacle Avoiding Robot</h3>
-                        <p class="project-desc">A smart, autonomous LiDAR robot built under ₹2000, capable of Simultaneous Localization and Mapping.</p>
-                        <div class="project-tags">
-                            <span class="tag">SLAM</span>
-                            <span class="tag">Sensors</span>
-                            <span class="tag">Budget Build</span>
+                        <div class="project-info">
+                            <h3 class="project-title">🐍 Search &amp; Rescue Snake Robot</h3>
+                            <p class="project-desc">A highly maneuverable snake robot designed to go underground to search for human bodies during disasters.</p>
+                            <div class="project-tags">
+                                <span class="tag">Robotics</span>
+                                <span class="tag">Embedded C</span>
+                                <span class="tag">Hardware</span>
+                            </div>
+                            <span class="project-read-more">Click for more details <i class="fa-solid fa-arrow-right"></i></span>
                         </div>
-                        <span class="project-read-more">Click for more details <i class="fa-solid fa-arrow-right"></i></span>
-                    </div>
-
-                    <div class="project-details" hidden>
-                        <h3>SLAM Obstacle Avoiding Robot</h3>
-                        <p>During my vacation I wanted to learn and gain experience in practical project implementation, so I built a DIY LiDAR-based SLAM and obstacle-avoiding robot as a hobby project. This took more time than my two-month vacation as I was doing everything alone, debugging and fixing constant problems—all under a ₹2000 budget.</p>
-                        <h4>Hardware Structure</h4>
-                        <ul>
-                            <li><strong>Bottom layer:</strong> DC motors, motor driver, rechargeable batteries, buck converter</li>
-                            <li><strong>Middle layer:</strong> ESP32 microcontroller</li>
-                            <li><strong>Top layer:</strong> IMU, servo motor with a VL53L0X LiDAR mounted inside a lightweight bottle cap (a cheap, strong DIY enclosure)</li>
-                        </ul>
-                        <h4>Features &amp; Operations</h4>
-                        <ul>
-                            <li>Scans the surroundings using a rotating LiDAR and sends readings to a Flask-based website.</li>
-                            <li>The website processes the data through my laptop and displays a live map.</li>
-                            <li>Robot moves a fixed distance, rescans, and sends updates wirelessly.</li>
-                            <li>If an obstacle is detected, it rescans and precisely turns toward the direction with more free space.</li>
-                            <li>Full control (start/stop/reset/stop generating map/clear points) available through the web interface.</li>
-                        </ul>
-                        <h4>Limitations Managed</h4>
-                        <ul>
-                            <li>Needs 1 minute of IMU calibration for accuracy at the beginning.</li>
-                            <li>ESP32 gets overloaded if it runs too long.</li>
-                            <li>Queue buildup: Robot sends data faster than the web processing speed, which I managed by slowing down the robot and optimizing data flow.</li>
-                        </ul>
-                        <h4>Skills Gained</h4>
-                        <p>Sensor fusion, Real-time data processing, Flask-based IoT communication, Embedded programming on ESP32, Mapping algorithms, Low-cost hardware design.</p>
-                        <a class="btn primary-btn modal-link-btn" href="https://www.linkedin.com/posts/roshan-v-n_robotics-embeddedsystems-iot-activity-7401293452816076802-jL6P?utm_source=share&amp;utm_medium=member_desktop&amp;rcm=ACoAAEdZopcB8G3y-_h7-QgJFjj--NtbSRjgL7E" style="margin-top: 1.5rem;" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-linkedin"></i> View Project Post</a>
-                    </div>
-                </article>
-
-                <!-- Project 3: E-Waste Bluetooth Speaker -->
-                <article class="project-card glass-card doppelrand" data-project="3" tabindex="0">
-                    <div class="project-image-box">
-                        <img src="images/bluetooth_speaker.jpg" alt="Project Photo" class="project-image" loading="lazy">
-                        <div class="project-badge">UPCYCLING</div>
-                    </div>
-                    <div class="project-info">
-                        <h3 class="project-title">🔊 E-Waste Bluetooth Speaker</h3>
-                        <p class="project-desc">A fully functional Bluetooth speaker built entirely from scratch utilizing recycled e-waste components.</p>
-                        <div class="project-tags">
-                            <span class="tag">Recycling</span>
-                            <span class="tag">Audio</span>
-                            <span class="tag">Soldering</span>
+    
+                        <div class="project-details" hidden>
+                            <h3>Search &amp; Rescue Snake Robot</h3>
+                            <p>A highly maneuverable snake robot designed to go underground to search for human bodies during disasters. It utilizes embedded C programming and complex mechanical linkages to mimic serpentine movement, making it uniquely capable of traversing uneven and challenging terrain. This project is ongoing, will update the details soon.</p>
                         </div>
-                        <span class="project-read-more">Click for more details <i class="fa-solid fa-arrow-right"></i></span>
-                    </div>
-
-                    <div class="project-details" hidden>
-                        <h3>Bluetooth Speaker (E-Waste)</h3>
-                        <p>Over the last 4 days, I worked on building a Bluetooth speaker as part of my hobby of tinkering with electronics and upcycling old tech – all without spending a single extra penny!</p>
-                        <h4>Hardware Components</h4>
-                        <ul>
-                            <li>A battery-damaged Boat Rockerz 400 headset</li>
-                            <li>Old computer speakers with an inbuilt amplifier</li>
-                            <li>Components from an old SMPS (Switch Mode Power Supply)</li>
-                        </ul>
-                        <h4>Development Journey</h4>
-                        <p>What makes this project unique is that, as far as I know, no one has ever combined these components in this way before. I built it using a trial-and-error method, risking both the headset and the speakers. However, I mitigated some of the risk by using LTSpice to simulate and check the circuit before assembly, reducing the chances of damaging the components.</p>
-                        <p>The final product is a fully functional and personalized Bluetooth speaker system, and it was an amazing learning experience. Looking forward to taking on more fun, experimental projects like this in the future!</p>
-                        <a class="btn primary-btn modal-link-btn" href="https://www.linkedin.com/posts/roshan-v-n_diy-bluetoothspeaker-reuse-activity-7242946749743431684-ojJ3?utm_source=share&amp;utm_medium=member_desktop&amp;rcm=ACoAAEdZopcB8G3y-_h7-QgJFjj--NtbSRjgL7E" style="margin-top: 1.5rem;" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-linkedin"></i> View Project Post</a>
-                    </div>
-                </article>
-
-                <!-- Project 4: Analog Obstacle Avoider -->
-                <article class="project-card glass-card doppelrand" data-project="4" tabindex="0">
-                    <div class="project-image-box">
-                        <img src="images/ir_obstacle_avoiding_robot.jpg" alt="Project Photo" class="project-image" loading="lazy">
-                        <div class="project-badge">ANALOG LOGIC</div>
-                    </div>
-                    <div class="project-info">
-                        <h3 class="project-title">⚡ Analog Obstacle Avoider</h3>
-                        <p class="project-desc">A purely analog robot utilizing LM358 Op-Amps for logical decision making instead of microcontrollers.</p>
-                        <div class="project-tags">
-                            <span class="tag">Analog</span>
-                            <span class="tag">Op-Amps</span>
-                            <span class="tag">Circuitry</span>
+                    </article>
+    <article class="project-card" data-project="2" tabindex="0">
+                        <span class="card-id">PROGRAM 02</span>
+                        <div class="project-image-box">
+                            <img src="images/slam_robot.jpg" alt="SLAM Obstacle Avoiding Robot" class="project-image" loading="lazy">
+                            <div class="project-badge">SLAM</div>
                         </div>
-                        <span class="project-read-more">Click for more details <i class="fa-solid fa-arrow-right"></i></span>
-                    </div>
-
-                    <div class="project-details" hidden>
-                        <h3>Analog Obstacle Avoiding Robot</h3>
-                        <p>As part of my S4 Analog Circuits-2 course, I designed and built a collision-avoiding robot. The entire circuit design, logic, and assembly were done by me from scratch without the use of microcontrollers.</p>
-                        <h4>Hardware &amp; Control</h4>
-                        <p>The robot uses two gear motors and a freewheel for movement, controlled by LM358 (op-amp as comparator), an L293D motor driver, a 555 timer IC, and three pairs of IR LEDs and receivers for obstacle detection.</p>
-                        <p>To avoid jerks caused by motor current fluctuations, power is separated: a 7805 regulator powers the control section from a 9V supply, while the motors are driven by an 18650 battery through the L293D driver. The motor speed can be adjusted precisely using the 555 timer.</p>
-                        <h4>Binary Logic Design</h4>
-                        <p>For obstacle detection, I developed a simple but powerful binary logic using the three IR sensor pairs (1 = object detected, 0 = no object, X = either).<br><em>MSB: Front sensor | Middle bit: Left sensor | LSB: Right sensor</em></p>
-                        <ul>
-                            <li><strong>100</strong> - Robot stops</li>
-                            <li><strong>X10</strong> - Robot turns strictly right until clear</li>
-                            <li><strong>X01</strong> - Robot turns strictly left until clear</li>
-                        </ul>
-                        <h4>Development Journey</h4>
-                        <p>The final design came after intensive brainstorming and testing. I tried three different op-amps before finding that the LM358 worked best as a comparator here. For motor control, I experimented with MOSFETs and transistors, but they caused heating and wasted power, prompting a switch to the L293D. Because the system is fully analog, the response is actually faster and more accurate compared to traditional microcontroller setups!</p>
-                        <a class="btn primary-btn modal-link-btn" href="https://www.linkedin.com/posts/roshan-v-n_analogcircuits-electronics-robotics-activity-7370080882973437953-drdr?utm_source=share&amp;utm_medium=member_desktop&amp;rcm=ACoAAEdZopcB8G3y-_h7-QgJFjj--NtbSRjgL7E" style="margin-top: 1.5rem;" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-linkedin"></i> View Project Post</a>
-                    </div>
-                </article>
-
-                <!-- Project 5: Custom IR Transceiver -->
-                <article class="project-card glass-card doppelrand" data-project="5" tabindex="0">
-                    <div class="project-image-box">
-                        <img src="images/ir_transreceiver.jpg" alt="Project Photo" class="project-image" loading="lazy">
-                        <div class="project-badge">WIRELESS</div>
-                    </div>
-                    <div class="project-info">
-                        <h3 class="project-title">📡 Custom IR Transceiver</h3>
-                        <p class="project-desc">A custom designed and built infrared transmission system using astable multivibrators for wireless communication.</p>
-                        <div class="project-tags">
-                            <span class="tag">Wireless Protocol</span>
-                            <span class="tag">Optoelectronics</span>
+                        <div class="project-info">
+                            <h3 class="project-title">🤖 SLAM Obstacle Avoiding Robot</h3>
+                            <p class="project-desc">A smart, autonomous LiDAR robot built under ₹2000, capable of Simultaneous Localization and Mapping.</p>
+                            <div class="project-tags">
+                                <span class="tag">SLAM</span>
+                                <span class="tag">Sensors</span>
+                                <span class="tag">Budget Build</span>
+                            </div>
+                            <span class="project-read-more">Click for more details <i class="fa-solid fa-arrow-right"></i></span>
                         </div>
-                        <span class="project-read-more">Click for more details <i class="fa-solid fa-arrow-right"></i></span>
-                    </div>
-
-                    <div class="project-details" hidden>
-                        <h3>Custom IR Transmitter &amp; Receiver</h3>
-                        <p>As a team, we built a fully functional infrared communication system from scratch without relying on pre-built transceiver modules.</p>
-                        <h4>The Transmitter</h4>
-                        <ul>
-                            <li>Built an astable multivibrator utilizing two 2N2222 transistors to generate high-frequency square wave signals.</li>
-                            <li>One output connects to a visible LED to indicate the current frequency visually, while the other connects to an IR LED via a voltage divider to provide it with balanced power.</li>
-                            <li>Used a DPDT switch to toggle between two distinct frequencies dynamically using 30kΩ and 100kΩ resistors.</li>
-                        </ul>
-                        <h4>The Receiver</h4>
-                        <ul>
-                            <li>Utilized a BS0038 IR receiver connected to a 2N2222 transistor and an LED to detect and amplify the incoming infrared signal.</li>
-                        </ul>
-                        <h4>Outcomes</h4>
-                        <p>Throughout this process, we deeply learned the intricate design and behavior of an astable multivibrator for signal generation, and enhanced our practical circuit design skills through iterative problem-solving.</p>
-                        <a class="btn primary-btn modal-link-btn" href="https://www.linkedin.com/posts/roshan-v-n_electronics-analogcircuits-circuitdesign-activity-7287866786757099520-e5kM?utm_source=share&amp;utm_medium=member_desktop&amp;rcm=ACoAAEdZopcB8G3y-_h7-QgJFjj--NtbSRjgL7E" style="margin-top: 1.5rem;" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-linkedin"></i> View Project Post</a>
-                    </div>
-                </article>
-
-                <!-- Project 6: Analog Stopwatch -->
-                <article class="project-card glass-card doppelrand" data-project="6" tabindex="0">
-                    <div class="project-image-box">
-                        <img src="images/stopwatch_analog.jpg" alt="Project Photo" class="project-image" loading="lazy">
-                        <div class="project-badge">TIMING</div>
-                    </div>
-                    <div class="project-info">
-                        <h3 class="project-title">⏱️ Analog Stopwatch</h3>
-                        <p class="project-desc">An intricate electronic stopwatch engineered completely from the ground up using fundamental analog components.</p>
-                        <div class="project-tags">
-                            <span class="tag">Timing Circuits</span>
-                            <span class="tag">Analog Design</span>
+    
+                        <div class="project-details" hidden>
+                            <h3>SLAM Obstacle Avoiding Robot</h3>
+                            <p>During my vacation I wanted to learn and gain experience in practical project implementation, so I built a DIY LiDAR-based SLAM and obstacle-avoiding robot as a hobby project. This took more time than my two-month vacation as I was doing everything alone, debugging and fixing constant problems—all under a ₹2000 budget.</p>
+                            <h4>Hardware Structure</h4>
+                            <ul>
+                                <li><strong>Bottom layer:</strong> DC motors, motor driver, rechargeable batteries, buck converter</li>
+                                <li><strong>Middle layer:</strong> ESP32 microcontroller</li>
+                                <li><strong>Top layer:</strong> IMU, servo motor with a VL53L0X LiDAR mounted inside a lightweight bottle cap (a cheap, strong DIY enclosure)</li>
+                            </ul>
+                            <h4>Features &amp; Operations</h4>
+                            <ul>
+                                <li>Scans the surroundings using a rotating LiDAR and sends readings to a Flask-based website.</li>
+                                <li>The website processes the data through my laptop and displays a live map.</li>
+                                <li>Robot moves a fixed distance, rescans, and sends updates wirelessly.</li>
+                                <li>If an obstacle is detected, it rescans and precisely turns toward the direction with more free space.</li>
+                                <li>Full control (start/stop/reset/stop generating map/clear points) available through the web interface.</li>
+                            </ul>
+                            <h4>Limitations Managed</h4>
+                            <ul>
+                                <li>Needs 1 minute of IMU calibration for accuracy at the beginning.</li>
+                                <li>ESP32 gets overloaded if it runs too long.</li>
+                                <li>Queue buildup: Robot sends data faster than the web processing speed, which I managed by slowing down the robot and optimizing data flow.</li>
+                            </ul>
+                            <h4>Skills Gained</h4>
+                            <p>Sensor fusion, Real-time data processing, Flask-based IoT communication, Embedded programming on ESP32, Mapping algorithms, Low-cost hardware design.</p>
+                            <a class="btn btn-primary modal-link-btn" href="https://www.linkedin.com/posts/roshan-v-n_robotics-embeddedsystems-iot-activity-7401293452816076802-jL6P?utm_source=share&amp;utm_medium=member_desktop&amp;rcm=ACoAAEdZopcB8G3y-_h7-QgJFjj--NtbSRjgL7E" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-linkedin"></i> View Project Post</a>
                         </div>
-                        <span class="project-read-more">Click for more details <i class="fa-solid fa-arrow-right"></i></span>
-                    </div>
-
-                    <div class="project-details" hidden>
-                        <h3>Analog Stopwatch</h3>
-                        <p>An intricate electronic stopwatch engineered completely from the ground up using fundamental analog components. It serves as an exploration into high-precision timing circuits, logic gates, and counter manipulation without relying on any modern programmable microcontroller units.</p>
-                        <a class="btn primary-btn modal-link-btn" href="#" style="margin-top: 1.5rem;" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-linkedin"></i> View Project Post</a>
-                    </div>
-                </article>
-
-                <!-- Project 7: DIY Driller -->
-                <article class="project-card glass-card doppelrand" data-project="7" tabindex="0">
-                    <div class="project-image-box">
-                        <img src="images/driller_diy.jpg" alt="Project Photo" class="project-image" loading="lazy">
-                        <div class="project-badge">PROTOTYPING</div>
-                    </div>
-                    <div class="project-info">
-                        <h3 class="project-title">🛠️ DIY Driller</h3>
-                        <p class="project-desc">A sturdy, self-made drilling machine crafted specifically for personal electronics prototyping and PCB making.</p>
-                        <div class="project-tags">
-                            <span class="tag">DIY Tool</span>
-                            <span class="tag">Mechanical</span>
-                            <span class="tag">Upcycling</span>
+                    </article>
+    <article class="project-card" data-project="3" tabindex="0">
+                        <span class="card-id">PROGRAM 03</span>
+                        <div class="project-image-box">
+                            <img src="images/bluetooth_speaker.jpg" alt="E-Waste Bluetooth Speaker" class="project-image" loading="lazy">
+                            <div class="project-badge">UPCYCLING</div>
                         </div>
-                        <span class="project-read-more">Click for more details <i class="fa-solid fa-arrow-right"></i></span>
-                    </div>
-
-                    <div class="project-details" hidden>
-                        <h3>Custom DIY Driller</h3>
-                        <p>Back in May 2021, as part of my electronics hobby, I realized I didn’t have a PCB driller on hand, so I decided to make one myself using an RS-775 DC motor (24V). I repurposed some extra leftover PVC pipe from the construction of my home for the casing. This project allowed me to channel my creativity and refine my practical skills.</p>
-                        <h4>System Design</h4>
-                        <ul>
-                            <li><strong>Power Source:</strong> 24V 2.5A adapter.</li>
-                            <li><strong>Switching Mechanism:</strong> Equipped with a main power switch, a DPDT switch to toggle between speed-controlled operation (via voltage regulation) and max power, and a second DPDT switch to selectively reverse rotation (clockwise/anti-clockwise).</li>
-                            <li><strong>Speed Controller:</strong> Built using a 2SC5200 transistor and a 10k potentiometer for precision control.</li>
-                            <li><strong>Compact Enclosure:</strong> The circuit was specifically built to fit neatly within the PVC pipe handle, ensuring every component has sufficient space to function safely without crowding.</li>
-                        </ul>
-                        <p>What started as a solution to a simple need turned into a fun and rewarding exercise in electrical layout, with the added bonus of repurposing materials directly from home construction.</p>
-                        <a class="btn primary-btn modal-link-btn" href="https://www.linkedin.com/posts/roshan-v-n_latepost-engineering-electronics-activity-7243237538646138880-IUe1?utm_source=share&amp;utm_medium=member_desktop&amp;rcm=ACoAAEdZopcB8G3y-_h7-QgJFjj--NtbSRjgL7E" style="margin-top: 1.5rem;" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-linkedin"></i> View Project Post</a>
-                    </div>
-                </article>
-
-                <!-- Project 8: Smart Electric Meter -->
-                <article class="project-card glass-card doppelrand" data-project="8" tabindex="0">
-                    <div class="project-image-box">
-                        <img src="images/smart_electric_meter.jpg" alt="Project Photo" class="project-image" loading="lazy">
-                        <div class="project-badge">AWARD WINNER</div>
-                    </div>
-                    <div class="project-info">
-                        <h3 class="project-title">💡 Smart Electric Meter</h3>
-                        <p class="project-desc">An innovative smart meter prototype built in 12th grade that won 3rd prize in the District Science Exhibition.</p>
-                        <div class="project-tags">
-                            <span class="tag">Innovation</span>
-                            <span class="tag">Award Winning</span>
+                        <div class="project-info">
+                            <h3 class="project-title">🔊 E-Waste Bluetooth Speaker</h3>
+                            <p class="project-desc">A fully functional Bluetooth speaker built entirely from scratch utilizing recycled e-waste components.</p>
+                            <div class="project-tags">
+                                <span class="tag">Recycling</span>
+                                <span class="tag">Audio</span>
+                                <span class="tag">Soldering</span>
+                            </div>
+                            <span class="project-read-more">Click for more details <i class="fa-solid fa-arrow-right"></i></span>
                         </div>
-                        <span class="project-read-more">Click for more details <i class="fa-solid fa-arrow-right"></i></span>
-                    </div>
-
-                    <div class="project-details" hidden>
-                        <h3>Smart Electric Meter</h3>
-                        <p>During my 12th grade, I conceptualized and developed a fully working prototype of a "Smart Electric Meter" to represent my school at a highly competitive science exhibition.</p>
-                        <p>This project was aimed at solving real-world power monitoring issues by making electric consumption tracking more accessible, transparent, and intelligent.</p>
-                        <h4>Achievement</h4>
-                        <p>The project received significant attention from judges and was officially awarded the <strong>3rd Prize in the District Science Exhibition</strong>. This accomplishment was a major milestone that cemented my passion for electronics engineering and innovative practical design early on.</p>
-                        <a class="btn primary-btn modal-link-btn" href="https://www.linkedin.com/in/roshan-v-n" style="margin-top: 1.5rem;" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-linkedin"></i> View Project Post</a>
-                    </div>
-                </article>
-            </div>
-            <div class="viewport-fade fade-right" aria-hidden="true"></div>
-        </div>
-
-        <!-- Google AI Style Scroll Progress Indicator -->
-        <div class="container projects-progress-container">
-            <div class="projects-progress-track">
-                <div class="projects-progress-thumb" id="projects-progress-thumb"></div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Hero Section: Name Positioned on Top with Directed Vector Conduits -->
-    <section id="hero" class="hero">
-        <div class="hero-content">
-            <!-- Top Nameplate Anchor with Clear Exclusion Margin -->
-            <div class="hero-header-block">
-                <h1 class="hero-name" id="hero-name-target">
-                    <span class="hero-name-line">Roshan V N</span>
-                </h1>
-                <p class="hero-title">
-                    <i class="fa-solid fa-microchip"></i> Electronics Engineering Student &amp; Innovator
-                </p>
-            </div>
-
-            <!-- Action Cluster -->
-            <div class="hero-btns">
-                <a href="#projects" class="btn primary-btn">
-                    View My Work
-                    <span class="btn-arrow"><i class="fa-solid fa-arrow-right"></i></span>
-                </a>
-                <a href="https://www.linkedin.com/in/roshan-v-n/" target="_blank" rel="noopener noreferrer" class="btn secondary-btn">
-                    <i class="fa-brands fa-linkedin"></i> LinkedIn
-                </a>
-                <a href="#" onclick="navigator.clipboard.writeText('roshanvn1@gmail.com'); const originalHTML = this.innerHTML; this.innerHTML = '<i class=\'fa-solid fa-check\'></i> Copied!'; setTimeout(() => { this.innerHTML = originalHTML; }, 2000); return false;" title="Copy to clipboard" class="btn secondary-btn btn-copy-email">
-                    <i class="fa-solid fa-envelope"></i> roshanvn1@gmail.com
-                </a>
-            </div>
-
-            <!-- Engineering Telemetry Highlights -->
-            <div class="hero-telemetry">
-                <div class="telemetry-card">
-                    <span class="telemetry-value" data-count="8">8</span>
-                    <span class="telemetry-label">Projects Built</span>
-                </div>
-                <div class="telemetry-card">
-                    <span class="telemetry-value" data-count="4">4</span>
-                    <span class="telemetry-label">Years Tinkering</span>
-                </div>
-                <div class="telemetry-card">
-                    <span class="telemetry-value" data-count="1">1</span>
-                    <span class="telemetry-label">Award Won</span>
+    
+                        <div class="project-details" hidden>
+                            <h3>Bluetooth Speaker (E-Waste)</h3>
+                            <p>Over the last 4 days, I worked on building a Bluetooth speaker as part of my hobby of tinkering with electronics and upcycling old tech – all without spending a single extra penny!</p>
+                            <h4>Hardware Components</h4>
+                            <ul>
+                                <li>A battery-damaged Boat Rockerz 400 headset</li>
+                                <li>Old computer speakers with an inbuilt amplifier</li>
+                                <li>Components from an old SMPS (Switch Mode Power Supply)</li>
+                            </ul>
+                            <h4>Development Journey</h4>
+                            <p>What makes this project unique is that, as far as I know, no one has ever combined these components in this way before. I built it using a trial-and-error method, risking both the headset and the speakers. However, I mitigated some of the risk by using LTSpice to simulate and check the circuit before assembly, reducing the chances of damaging the components.</p>
+                            <p>The final product is a fully functional and personalized Bluetooth speaker system, and it was an amazing learning experience. Looking forward to taking on more fun, experimental projects like this in the future!</p>
+                            <a class="btn btn-primary modal-link-btn" href="https://www.linkedin.com/posts/roshan-v-n_diy-bluetoothspeaker-reuse-activity-7242946749743431684-ojJ3?utm_source=share&amp;utm_medium=member_desktop&amp;rcm=ACoAAEdZopcB8G3y-_h7-QgJFjj--NtbSRjgL7E" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-linkedin"></i> View Project Post</a>
+                        </div>
+                    </article>
+    <article class="project-card" data-project="4" tabindex="0">
+                        <span class="card-id">PROGRAM 04</span>
+                        <div class="project-image-box">
+                            <img src="images/ir_obstacle_avoiding_robot.jpg" alt="Analog Obstacle Avoider" class="project-image" loading="lazy">
+                            <div class="project-badge">ANALOG LOGIC</div>
+                        </div>
+                        <div class="project-info">
+                            <h3 class="project-title">⚡ Analog Obstacle Avoider</h3>
+                            <p class="project-desc">A purely analog robot utilizing LM358 Op-Amps for logical decision making instead of microcontrollers.</p>
+                            <div class="project-tags">
+                                <span class="tag">Analog</span>
+                                <span class="tag">Op-Amps</span>
+                                <span class="tag">Circuitry</span>
+                            </div>
+                            <span class="project-read-more">Click for more details <i class="fa-solid fa-arrow-right"></i></span>
+                        </div>
+    
+                        <div class="project-details" hidden>
+                            <h3>Analog Obstacle Avoiding Robot</h3>
+                            <p>As part of my S4 Analog Circuits-2 course, I designed and built a collision-avoiding robot. The entire circuit design, logic, and assembly were done by me from scratch without the use of microcontrollers.</p>
+                            <h4>Hardware &amp; Control</h4>
+                            <p>The robot uses two gear motors and a freewheel for movement, controlled by LM358 (op-amp as comparator), an L293D motor driver, a 555 timer IC, and three pairs of IR LEDs and receivers for obstacle detection.</p>
+                            <p>To avoid jerks caused by motor current fluctuations, power is separated: a 7805 regulator powers the control section from a 9V supply, while the motors are driven by an 18650 battery through the L293D driver. The motor speed can be adjusted precisely using the 555 timer.</p>
+                            <h4>Binary Logic Design</h4>
+                            <p>For obstacle detection, I developed a simple but powerful binary logic using the three IR sensor pairs (1 = object detected, 0 = no object, X = either).<br><em>MSB: Front sensor | Middle bit: Left sensor | LSB: Right sensor</em></p>
+                            <ul>
+                                <li><strong>100</strong> - Robot stops</li>
+                                <li><strong>X10</strong> - Robot turns strictly right until clear</li>
+                                <li><strong>X01</strong> - Robot turns strictly left until clear</li>
+                            </ul>
+                            <h4>Development Journey</h4>
+                            <p>The final design came after intensive brainstorming and testing. I tried three different op-amps before finding that the LM358 worked best as a comparator here. For motor control, I experimented with MOSFETs and transistors, but they caused heating and wasted power, prompting a switch to the L293D. Because the system is fully analog, the response is actually faster and more accurate compared to traditional microcontroller setups!</p>
+                            <a class="btn btn-primary modal-link-btn" href="https://www.linkedin.com/posts/roshan-v-n_analogcircuits-electronics-robotics-activity-7370080882973437953-drdr?utm_source=share&amp;utm_medium=member_desktop&amp;rcm=ACoAAEdZopcB8G3y-_h7-QgJFjj--NtbSRjgL7E" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-linkedin"></i> View Project Post</a>
+                        </div>
+                    </article>
+    <article class="project-card" data-project="5" tabindex="0">
+                        <span class="card-id">PROGRAM 05</span>
+                        <div class="project-image-box">
+                            <img src="images/ir_transreceiver.jpg" alt="Custom IR Transceiver" class="project-image" loading="lazy">
+                            <div class="project-badge">WIRELESS</div>
+                        </div>
+                        <div class="project-info">
+                            <h3 class="project-title">📡 Custom IR Transceiver</h3>
+                            <p class="project-desc">A custom designed and built infrared transmission system using astable multivibrators for wireless communication.</p>
+                            <div class="project-tags">
+                                <span class="tag">Wireless Protocol</span>
+                                <span class="tag">Optoelectronics</span>
+                            </div>
+                            <span class="project-read-more">Click for more details <i class="fa-solid fa-arrow-right"></i></span>
+                        </div>
+    
+                        <div class="project-details" hidden>
+                            <h3>Custom IR Transmitter &amp; Receiver</h3>
+                            <p>As a team, we built a fully functional infrared communication system from scratch without relying on pre-built transceiver modules.</p>
+                            <h4>The Transmitter</h4>
+                            <ul>
+                                <li>Built an astable multivibrator utilizing two 2N2222 transistors to generate high-frequency square wave signals.</li>
+                                <li>One output connects to a visible LED to indicate the current frequency visually, while the other connects to an IR LED via a voltage divider to provide it with balanced power.</li>
+                                <li>Used a DPDT switch to toggle between two distinct frequencies dynamically using 30kΩ and 100kΩ resistors.</li>
+                            </ul>
+                            <h4>The Receiver</h4>
+                            <ul>
+                                <li>Utilized a BS0038 IR receiver connected to a 2N2222 transistor and an LED to detect and amplify the incoming infrared signal.</li>
+                            </ul>
+                            <h4>Outcomes</h4>
+                            <p>Throughout this process, we deeply learned the intricate design and behavior of an astable multivibrator for signal generation, and enhanced our practical circuit design skills through iterative problem-solving.</p>
+                            <a class="btn btn-primary modal-link-btn" href="https://www.linkedin.com/posts/roshan-v-n_electronics-analogcircuits-circuitdesign-activity-7287866786757099520-e5kM?utm_source=share&amp;utm_medium=member_desktop&amp;rcm=ACoAAEdZopcB8G3y-_h7-QgJFjj--NtbSRjgL7E" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-linkedin"></i> View Project Post</a>
+                        </div>
+                    </article>
+    <article class="project-card" data-project="6" tabindex="0">
+                        <span class="card-id">PROGRAM 06</span>
+                        <div class="project-image-box">
+                            <img src="images/stopwatch_analog.jpg" alt="Analog Stopwatch" class="project-image" loading="lazy">
+                            <div class="project-badge">TIMING</div>
+                        </div>
+                        <div class="project-info">
+                            <h3 class="project-title">⏱️ Analog Stopwatch</h3>
+                            <p class="project-desc">An intricate electronic stopwatch engineered completely from the ground up using fundamental analog components.</p>
+                            <div class="project-tags">
+                                <span class="tag">Timing Circuits</span>
+                                <span class="tag">Analog Design</span>
+                            </div>
+                            <span class="project-read-more">Click for more details <i class="fa-solid fa-arrow-right"></i></span>
+                        </div>
+    
+                        <div class="project-details" hidden>
+                            <h3>Analog Stopwatch</h3>
+                            <p>An intricate electronic stopwatch engineered completely from the ground up using fundamental analog components. It serves as an exploration into high-precision timing circuits, logic gates, and counter manipulation without relying on any modern programmable microcontroller units.</p>
+                        </div>
+                    </article>
+    <article class="project-card" data-project="7" tabindex="0">
+                        <span class="card-id">PROGRAM 07</span>
+                        <div class="project-image-box">
+                            <img src="images/driller_diy.jpg" alt="DIY Driller" class="project-image" loading="lazy">
+                            <div class="project-badge">PROTOTYPING</div>
+                        </div>
+                        <div class="project-info">
+                            <h3 class="project-title">🛠️ DIY Driller</h3>
+                            <p class="project-desc">A sturdy, self-made drilling machine crafted specifically for personal electronics prototyping and PCB making.</p>
+                            <div class="project-tags">
+                                <span class="tag">DIY Tool</span>
+                                <span class="tag">Mechanical</span>
+                                <span class="tag">Upcycling</span>
+                            </div>
+                            <span class="project-read-more">Click for more details <i class="fa-solid fa-arrow-right"></i></span>
+                        </div>
+    
+                        <div class="project-details" hidden>
+                            <h3>Custom DIY Driller</h3>
+                            <p>Back in May 2021, as part of my electronics hobby, I realized I didn’t have a PCB driller on hand, so I decided to make one myself using an RS-775 DC motor (24V). I repurposed some extra leftover PVC pipe from the construction of my home for the casing. This project allowed me to channel my creativity and refine my practical skills.</p>
+                            <h4>System Design</h4>
+                            <ul>
+                                <li><strong>Power Source:</strong> 24V 2.5A adapter.</li>
+                                <li><strong>Switching Mechanism:</strong> Equipped with a main power switch, a DPDT switch to toggle between speed-controlled operation (via voltage regulation) and max power, and a second DPDT switch to selectively reverse rotation (clockwise/anti-clockwise).</li>
+                                <li><strong>Speed Controller:</strong> Built using a 2SC5200 transistor and a 10k potentiometer for precision control.</li>
+                                <li><strong>Compact Enclosure:</strong> The circuit was specifically built to fit neatly within the PVC pipe handle, ensuring every component has sufficient space to function safely without crowding.</li>
+                            </ul>
+                            <p>What started as a solution to a simple need turned into a fun and rewarding exercise in electrical layout, with the added bonus of repurposing materials directly from home construction.</p>
+                            <a class="btn btn-primary modal-link-btn" href="https://www.linkedin.com/posts/roshan-v-n_latepost-engineering-electronics-activity-7243237538646138880-IUe1?utm_source=share&amp;utm_medium=member_desktop&amp;rcm=ACoAAEdZopcB8G3y-_h7-QgJFjj--NtbSRjgL7E" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-linkedin"></i> View Project Post</a>
+                        </div>
+                    </article>
+    <article class="project-card" data-project="8" tabindex="0">
+                        <span class="card-id">PROGRAM 08</span>
+                        <div class="project-image-box">
+                            <img src="images/smart_electric_meter.jpg" alt="Smart Electric Meter" class="project-image" loading="lazy">
+                            <div class="project-badge">AWARD WINNER</div>
+                        </div>
+                        <div class="project-info">
+                            <h3 class="project-title">💡 Smart Electric Meter</h3>
+                            <p class="project-desc">An innovative smart meter prototype built in 12th grade that won 3rd prize in the District Science Exhibition.</p>
+                            <div class="project-tags">
+                                <span class="tag">Innovation</span>
+                                <span class="tag">Award Winning</span>
+                            </div>
+                            <span class="project-read-more">Click for more details <i class="fa-solid fa-arrow-right"></i></span>
+                        </div>
+    
+                        <div class="project-details" hidden>
+                            <h3>Smart Electric Meter</h3>
+                            <p>During my 12th grade, I conceptualized and developed a fully working prototype of a "Smart Electric Meter" to represent my school at a highly competitive science exhibition.</p>
+                            <p>This project was aimed at solving real-world power monitoring issues by making electric consumption tracking more accessible, transparent, and intelligent.</p>
+                            <h4>Achievement</h4>
+                            <p>The project received significant attention from judges and was officially awarded the <strong>3rd Prize in the District Science Exhibition</strong>. This accomplishment was a major milestone that cemented my passion for electronics engineering and innovative practical design early on.</p>
+                            <a class="btn btn-primary modal-link-btn" href="https://www.linkedin.com/in/roshan-v-n" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-linkedin"></i> View Project Post</a>
+                        </div>
+                    </article>
                 </div>
             </div>
-        </div>
 
-        <div class="hero-scroll-hint" aria-hidden="true">
-            <span class="scroll-label">EXPLORE</span>
-            <div class="scroll-track">
-                <div class="scroll-pip"></div>
+            <div class="container">
+                <div class="projects-progress"><span id="projects-progress-thumb"></span></div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- About Section -->
-    <section id="about" class="about section-padding">
-        <div class="container reveal">
-            <h2 class="section-title">
-                About Me <span><i class="fa-solid fa-user-astronaut"></i></span>
-            </h2>
+        <!-- About -->
+        <section id="about" class="about section">
+            <div class="container">
+                <p class="section-index reveal">// 02</p>
+                <h2 class="section-title reveal">About Me <i class="fa-solid fa-user-astronaut"></i></h2>
 
-            <div class="about-grid">
-                <!-- Narrative & Achievements -->
-                <div class="about-text glass-card">
-                    <div class="about-body">
-                        <p>I’m an <strong>Electronics and Communication Engineering student</strong> who loves tinkering and experimenting with ideas. Every project I build is unique, from reusing old components to creating new circuits and systems from scratch.</p>
-                        <p>I enjoy learning more about electronics and constantly exploring how things work, driven by curiosity and hands-on creativity.</p>
-                    </div>
+                <div class="about-grid">
+                    <div class="panel about-text reveal">
+                        <div class="about-body">
+                            <p>I’m an <strong>Electronics and Communication Engineering student</strong> who loves tinkering and experimenting with ideas. Every project I build is unique, from reusing old components to creating new circuits and systems from scratch.</p>
+                            <p>I enjoy learning more about electronics and constantly exploring how things work, driven by curiosity and hands-on creativity.</p>
+                        </div>
 
-                    <div class="achievements-wrap">
-                        <h4 class="achievements-heading">Certifications &amp; Achievements</h4>
+                        <h3 class="panel-heading">Certifications &amp; Achievements</h3>
                         <ul class="achievements-list">
-                            <li class="achievement-item">
-                                <div class="achievement-icon-wrap"><i class="fa-solid fa-certificate"></i></div>
-                                <div class="achievement-detail">
-                                    <p><strong>Level 4 Robotics Certificate</strong> from Industrial Robotics Institute</p>
-                                </div>
+                            <li>
+                                <span class="achievement-icon"><i class="fa-solid fa-certificate"></i></span>
+                                <p><strong>Level 4 Robotics Certificate</strong> from Industrial Robotics Institute</p>
                             </li>
-                            <li class="achievement-item">
-                                <div class="achievement-icon-wrap"><i class="fa-solid fa-trophy"></i></div>
-                                <div class="achievement-detail">
-                                    <p><strong>3rd Prize in District Science Exhibition</strong> for Smart Electric Meter (12th Grade)</p>
-                                </div>
+                            <li>
+                                <span class="achievement-icon"><i class="fa-solid fa-trophy"></i></span>
+                                <p><strong>3rd Prize in District Science Exhibition</strong> for Smart Electric Meter (12th Grade)</p>
                             </li>
                         </ul>
+
+                        <div class="highlight-box">
+                            <span class="highlight-icon"><i class="fa-brands fa-youtube"></i></span>
+                            <div>
+                                <h4>Check out my Interview!</h4>
+                                <p>I was interviewed by IEDC about my projects and journey.</p>
+                                <a href="https://youtu.be/6sV6i2OQ4HU?si=ILEB8pLC-w3nWgbQ" target="_blank"
+                                    rel="noopener noreferrer" class="highlight-link">
+                                    Watch it on YouTube <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                </a>
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- Highlight Box (Interview Callout) -->
-                    <div class="highlight-box">
-                        <div class="highlight-icon">
-                            <i class="fa-brands fa-youtube"></i>
+                    <div class="domain-grid reveal">
+                        <div class="domain-card" tabindex="0">
+                            <div class="domain-ring"><i class="fa-solid fa-microchip"></i></div>
+                            <span>Hardware</span>
                         </div>
-                        <div class="highlight-body">
-                            <h4>Check out my Interview!</h4>
-                            <p>I was interviewed by IEDC about my projects and journey.</p>
-                            <a href="https://youtu.be/6sV6i2OQ4HU?si=ILEB8pLC-w3nWgbQ" target="_blank" rel="noopener noreferrer" class="highlight-link">
-                                Watch it on YouTube <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                            </a>
+                        <div class="domain-card" tabindex="0">
+                            <div class="domain-ring"><i class="fa-solid fa-code"></i></div>
+                            <span>Firmware</span>
                         </div>
-                    </div>
-                </div>
-
-                <!-- Domain Visual Cards -->
-                <div class="about-visual glass-card">
-                    <div class="domain-grid">
-                        <div class="domain-card" data-domain="hardware">
-                            <div class="domain-icon"><i class="fa-solid fa-microchip"></i></div>
-                            <span class="domain-title">Hardware</span>
+                        <div class="domain-card" tabindex="0">
+                            <div class="domain-ring"><i class="fa-solid fa-robot"></i></div>
+                            <span>Robotics</span>
                         </div>
-                        <div class="domain-card" data-domain="firmware">
-                            <div class="domain-icon"><i class="fa-solid fa-code"></i></div>
-                            <span class="domain-title">Firmware</span>
-                        </div>
-                        <div class="domain-card" data-domain="robotics">
-                            <div class="domain-icon"><i class="fa-solid fa-robot"></i></div>
-                            <span class="domain-title">Robotics</span>
-                        </div>
-                        <div class="domain-card" data-domain="analog">
-                            <div class="domain-icon"><i class="fa-solid fa-bolt"></i></div>
-                            <span class="domain-title">Analog</span>
+                        <div class="domain-card" tabindex="0">
+                            <div class="domain-ring"><i class="fa-solid fa-bolt"></i></div>
+                            <span>Analog</span>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- Skills Section -->
-    <section id="skills" class="skills section-padding bg-darker">
-        <div class="container reveal">
-            <h2 class="section-title">
-                Technical Arsenal <span><i class="fa-solid fa-toolbox"></i></span>
-            </h2>
+        <!-- Skills -->
+        <section id="skills" class="skills section">
+            <div class="container">
+                <p class="section-index reveal">// 03</p>
+                <h2 class="section-title reveal">Technical Arsenal <i class="fa-solid fa-toolbox"></i></h2>
 
-            <div class="skills-container">
-                <!-- Category 1: Software & Programming -->
-                <div class="skill-category glass-card">
-                    <div class="skill-category-header">
-                        <div class="skill-icon"><i class="fa-solid fa-terminal"></i></div>
-                        <h3>Software &amp; Programming</h3>
+                <div class="skills-grid">
+                    <div class="panel skill-category reveal">
+                        <div class="skill-head">
+                            <span class="skill-icon"><i class="fa-solid fa-terminal"></i></span>
+                            <h3>Software &amp; Programming</h3>
+                        </div>
+                        <div class="skill-tags">
+                            <span class="skill-tag">Python</span>
+                            <span class="skill-tag">Embedded C (Arduino IDE)</span>
+                            <span class="skill-tag">Java (Basic)</span>
+                            <span class="skill-tag">MATLAB</span>
+                        </div>
                     </div>
-                    <div class="skill-tag-cloud">
-                        <span class="skill-tag">Python</span>
-                        <span class="skill-tag">Embedded C (Arduino IDE)</span>
-                        <span class="skill-tag">Java (Basic)</span>
-                        <span class="skill-tag">MATLAB</span>
+                    <div class="panel skill-category reveal">
+                        <div class="skill-head">
+                            <span class="skill-icon"><i class="fa-solid fa-wave-square"></i></span>
+                            <h3>EDA &amp; Simulation Tools</h3>
+                        </div>
+                        <div class="skill-tags">
+                            <span class="skill-tag">Cadence Virtuoso</span>
+                            <span class="skill-tag">LT Spice</span>
+                            <span class="skill-tag">Tina TI</span>
+                            <span class="skill-tag">IBM Qiskit (basic)</span>
+                        </div>
                     </div>
-                </div>
-
-                <!-- Category 2: EDA & Simulation Tools -->
-                <div class="skill-category glass-card">
-                    <div class="skill-category-header">
-                        <div class="skill-icon"><i class="fa-solid fa-wave-square"></i></div>
-                        <h3>EDA &amp; Simulation Tools</h3>
-                    </div>
-                    <div class="skill-tag-cloud">
-                        <span class="skill-tag">Cadence Virtuoso</span>
-                        <span class="skill-tag">LT Spice</span>
-                        <span class="skill-tag">Tina TI</span>
-                        <span class="skill-tag">IBM Qiskit (basic)</span>
-                    </div>
-                </div>
-
-                <!-- Category 3: Hardware Description Languages -->
-                <div class="skill-category glass-card">
-                    <div class="skill-category-header">
-                        <div class="skill-icon"><i class="fa-solid fa-network-wired"></i></div>
-                        <h3>Hardware Description Languages</h3>
-                    </div>
-                    <div class="skill-tag-cloud">
-                        <span class="skill-tag">Verilog HDL</span>
-                        <span class="skill-tag">System Verilog</span>
+                    <div class="panel skill-category reveal">
+                        <div class="skill-head">
+                            <span class="skill-icon"><i class="fa-solid fa-network-wired"></i></span>
+                            <h3>Hardware Description Languages</h3>
+                        </div>
+                        <div class="skill-tags">
+                            <span class="skill-tag">Verilog HDL</span>
+                            <span class="skill-tag">System Verilog</span>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
+    </main>
 
-
-    <!-- Contact & Footer Section -->
-    <footer id="contact" class="footer">
-        <div class="container reveal">
-            <div class="footer-card glass-card doppelrand">
-                <div class="footer-header">
-                    <h2 class="section-title">
-                        Get In Touch <span><i class="fa-regular fa-paper-plane"></i></span>
-                    </h2>
-                    <p class="footer-msg">I am always open to any challenges and engineering opportunities related to electronics.</p>
-                </div>
+    <!-- Contact -->
+    <footer id="contact" class="footer section">
+        <div class="container">
+            <div class="panel footer-card reveal">
+                <p class="section-index">// 04</p>
+                <h2 class="section-title">Get In Touch <i class="fa-regular fa-paper-plane"></i></h2>
+                <p class="footer-msg">I am always open to any challenges and engineering opportunities related to electronics.</p>
 
                 <div class="social-links">
-                    <a href="https://www.linkedin.com/in/roshan-v-n/" target="_blank" rel="noopener noreferrer" class="social-card social-icon">
-                        <div class="social-card-icon"><i class="fa-brands fa-linkedin-in"></i></div>
-                        <div class="social-card-text">
-                            <span class="social-card-label">LinkedIn</span>
-                            <span class="social-card-sub">roshan-v-n</span>
-                        </div>
+                    <a href="https://www.linkedin.com/in/roshan-v-n/" target="_blank" rel="noopener noreferrer"
+                        class="social-card">
+                        <span class="social-icon"><i class="fa-brands fa-linkedin-in"></i></span>
+                        <span class="social-text">
+                            <span class="social-label">LinkedIn</span>
+                            <span class="social-sub">roshan-v-n</span>
+                        </span>
                         <i class="fa-solid fa-arrow-up-right-from-square social-arrow"></i>
                     </a>
-                    <a href="#" onclick="navigator.clipboard.writeText('roshanvn1@gmail.com'); const originalHTML = this.innerHTML; this.innerHTML = '<div class=\'social-card-icon\'><i class=\'fa-solid fa-check\'></i></div><div class=\'social-card-text\'><span class=\'social-card-label\'>Copied!</span><span class=\'social-card-sub\'>roshanvn1@gmail.com</span></div>'; setTimeout(() => { this.innerHTML = originalHTML; }, 2000); return false;" title="Copy to clipboard" class="social-card social-icon">
-                        <div class="social-card-icon"><i class="fa-solid fa-envelope"></i></div>
-                        <div class="social-card-text">
-                            <span class="social-card-label">Email</span>
-                            <span class="social-card-sub">roshanvn1@gmail.com</span>
-                        </div>
+                    <a href="mailto:roshanvn1@gmail.com" class="social-card" data-copy="roshanvn1@gmail.com"
+                        title="Copy to clipboard">
+                        <span class="social-icon"><i class="fa-solid fa-envelope"></i></span>
+                        <span class="social-text">
+                            <span class="social-label" data-copy-label>Email</span>
+                            <span class="social-sub">roshanvn1@gmail.com</span>
+                        </span>
                         <i class="fa-solid fa-clone social-arrow"></i>
                     </a>
                 </div>
 
-                <div class="footer-bottom">
-                    <p class="copyright">&copy; 2026 Roshan V N. Built with passion for Electronics.</p>
-                </div>
+                <p class="copyright">&copy; 2026 Roshan V N. Built with passion for Electronics.</p>
             </div>
         </div>
     </footer>
 
-    <!-- GSAP Animation Library & Plugins -->
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollToPlugin.min.js"></script>
+    <!-- Project modal -->
+    <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Project details" hidden>
+        <div class="modal-box">
+            <button class="modal-close" id="modal-close" type="button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+            <div class="modal-body" id="modal-body"></div>
+        </div>
+    </div>
 
-    <!-- Custom Futuristic Motion & Interactive Systems -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollToPlugin.min.js"></script>
     <script src="script.js"></script>
 </body>
 
