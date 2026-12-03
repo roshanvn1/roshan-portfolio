@@ -26,7 +26,7 @@
         href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&amp;family=Rajdhani:wght@400;500;600;700&amp;family=Share+Tech+Mono&amp;display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=4">
+    <link rel="stylesheet" href="style.css?v=5">
 </head>
 
 <body>
@@ -56,6 +56,10 @@
                 <li><a href="#skills" data-nav>Skills</a></li>
                 <li><a href="#contact" data-nav>Contact</a></li>
             </ul>
+            <button class="term-toggle" id="term-toggle" type="button" title="Open the grid terminal (press /)"
+                aria-haspopup="dialog" aria-controls="term">
+                <span class="term-prompt">&gt;_</span><span class="term-label">TERMINAL</span><kbd>/</kbd>
+            </button>
             <button class="mode-toggle" id="mode-toggle" type="button" aria-pressed="false"
                 title="Switch grid colour">
                 <span class="mode-dot"></span><span class="mode-label" id="mode-label">LEGACY</span>
@@ -104,10 +108,6 @@
                     <div class="telemetry-card">
                         <span class="telemetry-value" data-count="8">8</span>
                         <span class="telemetry-label">Projects Built</span>
-                    </div>
-                    <div class="telemetry-card">
-                        <span class="telemetry-value" data-count="4">4</span>
-                        <span class="telemetry-label">Years Tinkering</span>
                     </div>
                     <div class="telemetry-card">
                         <span class="telemetry-value" data-count="1">1</span>
@@ -436,22 +436,26 @@
                         </div>
                     </div>
 
-                    <div class="domain-grid reveal">
-                        <div class="domain-card" tabindex="0">
-                            <div class="domain-ring"><i class="fa-solid fa-microchip"></i></div>
-                            <span>Hardware</span>
-                        </div>
-                        <div class="domain-card" tabindex="0">
-                            <div class="domain-ring"><i class="fa-solid fa-code"></i></div>
-                            <span>Firmware</span>
-                        </div>
-                        <div class="domain-card" tabindex="0">
-                            <div class="domain-ring"><i class="fa-solid fa-robot"></i></div>
-                            <span>Robotics</span>
-                        </div>
-                        <div class="domain-card" tabindex="0">
-                            <div class="domain-ring"><i class="fa-solid fa-bolt"></i></div>
-                            <span>Analog</span>
+                    <div class="panel pipeline reveal" aria-label="How I build: from analog circuits to robots">
+                        <p class="pipeline-head"><span class="blink">&gt;</span> SIGNAL CHAIN</p>
+                        <div class="stages">
+                            <span class="stage-trace" aria-hidden="true"><span class="stage-pulse"></span></span>
+                            <div class="stage" tabindex="0">
+                                <span class="stage-ring"><i class="fa-solid fa-bolt"></i></span>
+                                <div><h4>Analog</h4><p>Op-amps, 555 timers, discrete logic</p></div>
+                            </div>
+                            <div class="stage" tabindex="0">
+                                <span class="stage-ring"><i class="fa-solid fa-microchip"></i></span>
+                                <div><h4>Hardware</h4><p>Circuits, power, upcycled parts</p></div>
+                            </div>
+                            <div class="stage" tabindex="0">
+                                <span class="stage-ring"><i class="fa-solid fa-code"></i></span>
+                                <div><h4>Firmware</h4><p>Embedded C on ESP32 &amp; Arduino</p></div>
+                            </div>
+                            <div class="stage" tabindex="0">
+                                <span class="stage-ring"><i class="fa-solid fa-robot"></i></span>
+                                <div><h4>Robotics</h4><p>Sensors, motors, SLAM mapping</p></div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -464,40 +468,22 @@
                 <p class="section-index reveal">// 03</p>
                 <h2 class="section-title reveal">Technical Arsenal <i class="fa-solid fa-toolbox"></i></h2>
 
-                <div class="skills-grid">
-                    <div class="panel skill-category reveal">
-                        <div class="skill-head">
-                            <span class="skill-icon"><i class="fa-solid fa-terminal"></i></span>
-                            <h3>Software &amp; Programming</h3>
-                        </div>
-                        <div class="skill-tags">
-                            <span class="skill-tag">Python</span>
-                            <span class="skill-tag">Embedded C (Arduino IDE)</span>
-                            <span class="skill-tag">Java (Basic)</span>
-                            <span class="skill-tag">MATLAB</span>
-                        </div>
+                <p class="board-hint reveal">Hover a pin to probe it.</p>
+                <div class="board">
+                    <div class="ic reveal">
+                        <div class="ic-pins ic-left"><span class="pin" data-n="1">Python</span><span class="pin" data-n="2">Embedded C (Arduino IDE)</span></div>
+                        <div class="ic-body"><span class="ic-ref">U1</span><span class="ic-name">SOFTWARE</span><span class="ic-sub">Programming</span></div>
+                        <div class="ic-pins ic-right"><span class="pin" data-n="4">Java (Basic)</span><span class="pin" data-n="3">MATLAB</span></div>
                     </div>
-                    <div class="panel skill-category reveal">
-                        <div class="skill-head">
-                            <span class="skill-icon"><i class="fa-solid fa-wave-square"></i></span>
-                            <h3>EDA &amp; Simulation Tools</h3>
-                        </div>
-                        <div class="skill-tags">
-                            <span class="skill-tag">Cadence Virtuoso</span>
-                            <span class="skill-tag">LT Spice</span>
-                            <span class="skill-tag">Tina TI</span>
-                            <span class="skill-tag">IBM Qiskit (basic)</span>
-                        </div>
+                    <div class="ic reveal">
+                        <div class="ic-pins ic-left"><span class="pin" data-n="1">Cadence Virtuoso</span><span class="pin" data-n="2">LT Spice</span></div>
+                        <div class="ic-body"><span class="ic-ref">U2</span><span class="ic-name">EDA</span><span class="ic-sub">Simulation Tools</span></div>
+                        <div class="ic-pins ic-right"><span class="pin" data-n="4">Tina TI</span><span class="pin" data-n="3">IBM Qiskit (basic)</span></div>
                     </div>
-                    <div class="panel skill-category reveal">
-                        <div class="skill-head">
-                            <span class="skill-icon"><i class="fa-solid fa-network-wired"></i></span>
-                            <h3>Hardware Description Languages</h3>
-                        </div>
-                        <div class="skill-tags">
-                            <span class="skill-tag">Verilog HDL</span>
-                            <span class="skill-tag">System Verilog</span>
-                        </div>
+                    <div class="ic reveal">
+                        <div class="ic-pins ic-left"><span class="pin" data-n="1">Verilog HDL</span></div>
+                        <div class="ic-body"><span class="ic-ref">U3</span><span class="ic-name">HDL</span><span class="ic-sub">Hardware Description</span></div>
+                        <div class="ic-pins ic-right"><span class="pin" data-n="2">System Verilog</span></div>
                     </div>
                 </div>
             </div>
@@ -538,6 +524,31 @@
         </div>
     </footer>
 
+    <!-- Grid terminal -->
+    <div class="term" id="term" role="dialog" aria-modal="true" aria-label="Grid terminal" hidden>
+        <div class="term-box">
+            <div class="term-head">
+                <span>GRID://ROSHAN &mdash; TERMINAL</span>
+                <button class="term-close" id="term-close" type="button" aria-label="Close terminal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="term-out" id="term-out" aria-live="polite"></div>
+            <form class="term-line" id="term-form" autocomplete="off">
+                <label for="term-in">&gt;</label>
+                <input id="term-in" type="text" spellcheck="false" autocapitalize="off" placeholder="type a command, or tap one below">
+            </form>
+            <div class="term-chips" id="term-chips">
+                <button type="button" data-cmd="cycle">cycle</button>
+                <button type="button" data-cmd="derez">derez</button>
+                <button type="button" data-cmd="ares">ares</button>
+                <button type="button" data-cmd="legacy">legacy</button>
+                <button type="button" data-cmd="projects">projects</button>
+                <button type="button" data-cmd="skills">skills</button>
+                <button type="button" data-cmd="email">email</button>
+                <button type="button" data-cmd="help">help</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Project modal -->
     <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Project details" hidden>
         <div class="modal-box">
@@ -549,7 +560,7 @@
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollToPlugin.min.js"></script>
-    <script src="script.js?v=4"></script>
+    <script src="script.js?v=5"></script>
 </body>
 
 </html>

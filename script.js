@@ -21,6 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initNav();
     initReveal();
     initCopy();
+    initTerminal();
 });
 
 // ---------- helpers ----------
@@ -118,6 +119,7 @@ function initGrid() {
     let rgbA = '0,234,255', rgbB = '255,42,77';
     const mouse = { x: -9999, y: -9999, sx: -9999, sy: -9999, on: false };
     let raf = 0, t0 = performance.now();
+    const racers = [];
 
     function readColors() {
         const cs = getComputedStyle(document.body);
@@ -141,6 +143,48 @@ function initGrid() {
     }
 
     const at = (i, j) => nodes[j * cols + i];
+
+    // point k (fractional) along mesh row/column `line`
+    function along(r, k) {
+        const n = r.h ? cols : rows;
+        const a = Math.max(0, Math.min(n - 1, Math.floor(k))), b = Math.min(n - 1, a + 1), f = k - a;
+        const p = r.h ? at(a, r.line) : at(r.line, a), q = r.h ? at(b, r.line) : at(r.line, b);
+        return [p.x + (q.x - p.x) * f, p.y + (q.y - p.y) * f];
+    }
+    function launch(count) {
+        for (let c = 0; c < count; c++) {
+            const h = Math.random() < 0.6, n = h ? cols : rows, dir = Math.random() < 0.5 ? 1 : -1;
+            racers.push({
+                h, dir, line: 1 + Math.floor(Math.random() * ((h ? rows : cols) - 2)),
+                k: dir > 0 ? -c * 3 : n - 1 + c * 3, v: 0.18 + Math.random() * 0.12,
+                red: Math.random() < 0.5
+            });
+        }
+    }
+    function drawRacers() {
+        for (let i = racers.length - 1; i >= 0; i--) {
+            const r = racers[i], n = r.h ? cols : rows, TAIL = 7;
+            r.k += r.v * r.dir;
+            if ((r.dir > 0 && r.k - TAIL > n) || (r.dir < 0 && r.k + TAIL < 0)) { racers.splice(i, 1); continue; }
+            const rgb = r.red ? rgbB : rgbA;
+            ctx.beginPath();
+            let started = false;
+            for (let s = 0; s <= TAIL * 4; s++) {
+                const k = r.k - r.dir * s / 4;
+                if (k < 0 || k > n - 1) continue;
+                const [x, y] = along(r, k);
+                if (started) ctx.lineTo(x, y); else { ctx.moveTo(x, y); started = true; }
+            }
+            ctx.strokeStyle = `rgb(${rgb})`; ctx.lineWidth = 3;
+            ctx.shadowColor = `rgb(${rgb})`; ctx.shadowBlur = 16;
+            ctx.stroke();
+            if (r.k >= 0 && r.k <= n - 1) {
+                const [x, y] = along(r, r.k);
+                ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 3.5, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.shadowBlur = 0;
+        }
+    }
 
     function meshPath() {
         ctx.beginPath();
@@ -199,9 +243,11 @@ function initGrid() {
             ctx.restore();
         }
 
+        drawRacers();
         if (!REDUCED) raf = requestAnimationFrame(draw);
     }
 
+    window.addEventListener('lightcycle', () => { if (!REDUCED) launch(4); });
     window.addEventListener('pointermove', e => {
         if (e.pointerType !== 'mouse') return;
         if (!mouse.on) { mouse.sx = e.clientX; mouse.sy = e.clientY; }
@@ -259,7 +305,7 @@ function initCursor() {
     window.addEventListener('pointermove', e => {
         x = e.clientX; y = e.clientY;
         disc.classList.add('on');
-        disc.classList.toggle('hover', !!e.target.closest('a, button, .project-card, .domain-card, .skill-tag'));
+        disc.classList.toggle('hover', !!e.target.closest('a, button, .project-card, .stage, .pin'));
     }, { passive: true });
     document.documentElement.addEventListener('mouseleave', () => disc.classList.remove('on'));
     const loop = () => {
@@ -291,14 +337,37 @@ function initProjects() {
     const next = document.getElementById('proj-next-btn');
     const counter = document.getElementById('projects-counter-current');
     const thumb = document.getElementById('projects-progress-thumb');
-    const cards = track.querySelectorAll('.project-card');
+    const cards = [...track.querySelectorAll('.project-card')];
     const total = cards.length;
     document.getElementById('projects-counter-total').textContent = String(total).padStart(2, '0');
+
+    // data bus: a light trace above the cards, one node per card, lit up to the current one
+    const bus = document.createElement('div');
+    bus.className = 'bus';
+    bus.setAttribute('aria-hidden', 'true');
+    bus.innerHTML = '<span class="bus-fill"></span>' + '<span class="bus-node"></span>'.repeat(total);
+    track.prepend(bus);
+    const fill = bus.querySelector('.bus-fill');
+    const nodes = bus.querySelectorAll('.bus-node');
+    const centre = c => c.offsetLeft + c.offsetWidth / 2;
+    let curIdx = 0;
+    function placeBus() {
+        cards.forEach((c, k) => { nodes[k].style.left = centre(c) + 'px'; });
+        fill.style.width = centre(cards[curIdx]) + 'px';
+    }
+    window.addEventListener('resize', placeBus);
+    window.addEventListener('load', placeBus);
 
     function setProgress(p) {
         p = Math.min(1, Math.max(0, p || 0));
         thumb.style.transform = `scaleX(${Math.max(1 / total, p)})`;
         const idx = Math.round(p * (total - 1));
+        if (idx !== curIdx || !fill.style.width) {
+            curIdx = idx;
+            fill.style.width = centre(cards[idx]) + 'px';
+            nodes.forEach((n, k) => n.classList.toggle('lit', k <= idx));
+            cards.forEach((c, k) => c.classList.toggle('active', k === idx));
+        }
         counter.textContent = String(idx + 1).padStart(2, '0');
         prev.disabled = p <= 0.01;
         next.disabled = p >= 0.99;
@@ -528,5 +597,117 @@ function initCopy() {
                 setTimeout(() => { label.textContent = original; }, 2000);
             }).catch(() => { window.location.href = el.href; });
         });
+    });
+}
+
+// ============================================================
+// GRID TERMINAL — press "/" or the >_ button
+// ============================================================
+function initTerminal() {
+    const term = document.getElementById('term');
+    const out = document.getElementById('term-out');
+    const form = document.getElementById('term-form');
+    const input = document.getElementById('term-in');
+    const toggle = document.getElementById('term-toggle');
+    const history = [];
+    let hIdx = 0, opener = null, greeted = false;
+
+    const print = (text, cls) => {
+        const line = document.createElement('div');
+        if (cls) line.className = cls;
+        line.textContent = text;
+        out.appendChild(line);
+        out.scrollTop = out.scrollHeight;
+    };
+    const setMode = ares => {
+        if (document.body.classList.contains('ares') !== ares) document.getElementById('mode-toggle').click();
+    };
+    const go = id => { shut(); scrollToTarget(document.getElementById(id)); };
+
+    const COMMANDS = {
+        help: () => print([
+            'cycle     launch light cycles across the grid',
+            'derez     glitch the page out and back',
+            'ares      red grid    |  legacy   cyan grid',
+            'projects  about  skills  contact   jump to a section',
+            'email     copy my email   |  linkedin  open my profile',
+            'whoami    who built this  |  clear  |  exit'
+        ].join('\n')),
+        cycle: () => { window.dispatchEvent(new Event('lightcycle')); print(REDUCED ? 'Light cycles are off (reduced motion is on).' : 'Light cycles released. Close the terminal to watch.'); },
+        derez: () => {
+            print('Derezzing...');
+            if (REDUCED) return;
+            setTimeout(() => {
+                shut();
+                document.body.classList.add('derez');
+                setTimeout(() => document.body.classList.remove('derez'), 1150);
+            }, 250);
+        },
+        ares: () => { setMode(true); print('Grid switched to ARES.'); },
+        legacy: () => { setMode(false); print('Grid switched to LEGACY.'); },
+        projects: () => go('projects'),
+        about: () => go('about'),
+        skills: () => go('skills'),
+        contact: () => go('contact'),
+        email: () => {
+            const mail = 'roshanvn1@gmail.com';
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(mail).then(() => print('Copied ' + mail), () => print(mail));
+            } else print(mail);
+        },
+        linkedin: () => { window.open('https://www.linkedin.com/in/roshan-v-n/', '_blank', 'noopener'); print('Opening LinkedIn...'); },
+        whoami: () => print('Roshan V N: Electronics & Communication Engineering student.\nBuilds robots, analog circuits and things from e-waste.'),
+        clear: () => { out.textContent = ''; },
+        exit: () => shut()
+    };
+
+    function run(raw) {
+        const cmd = raw.trim().toLowerCase();
+        if (!cmd) return;
+        print('> ' + cmd, 'cmd');
+        history.push(cmd); hIdx = history.length;
+        (COMMANDS[cmd] || (() => print(`command not found: ${cmd}. Type "help".`, 'err')))();
+    }
+
+    function open() {
+        if (!term.hidden) return;
+        opener = document.activeElement;
+        term.hidden = false;
+        lockScroll(true);
+        if (!greeted) { greeted = true; print('GRID OS v4.0. Type "help", or tap a command below.'); }
+        input.focus();
+    }
+    function shut() {
+        if (term.hidden) return;
+        term.hidden = true;
+        lockScroll(false);
+        if (opener && opener.focus) opener.focus({ preventScroll: true });
+    }
+
+    toggle.addEventListener('click', open);
+    document.getElementById('term-close').addEventListener('click', shut);
+    term.addEventListener('click', e => { if (e.target === term) shut(); });
+    document.getElementById('term-chips').addEventListener('click', e => {
+        const b = e.target.closest('[data-cmd]');
+        if (b) { run(b.dataset.cmd); if (!term.hidden) input.focus(); }
+    });
+    form.addEventListener('submit', e => { e.preventDefault(); run(input.value); input.value = ''; });
+    input.addEventListener('keydown', e => {
+        if (e.key === 'ArrowUp' && hIdx > 0) { e.preventDefault(); input.value = history[--hIdx]; }
+        if (e.key === 'ArrowDown') { e.preventDefault(); hIdx = Math.min(history.length, hIdx + 1); input.value = history[hIdx] || ''; }
+    });
+    document.addEventListener('keydown', e => {
+        if (!term.hidden) {
+            if (e.key === 'Escape') shut();
+            if (e.key === 'Tab') { // keep focus inside
+                const f = [...term.querySelectorAll('button, input')];
+                const i = f.indexOf(document.activeElement);
+                if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+                else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+            }
+            return;
+        }
+        const typing = /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+        if ((e.key === '/' || e.key === '`') && !typing && !document.body.classList.contains('locked')) { e.preventDefault(); open(); }
     });
 }
